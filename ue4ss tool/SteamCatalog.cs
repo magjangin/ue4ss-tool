@@ -27,9 +27,6 @@ public sealed class SteamCatalog
 
     public static SteamCatalog Empty { get; } = new();
 
-    /// <summary>appmanifest 를 하나라도 읽어냈는가.</summary>
-    public bool HasApps => _byInstallDir.Count > 0;
-
     /// <summary>설치 폴더 이름으로 앱을 찾는다. 없으면 null.</summary>
     public SteamAppEntry? Find(string installDirName) =>
         _byInstallDir.TryGetValue(installDirName, out var e) ? e : null;
