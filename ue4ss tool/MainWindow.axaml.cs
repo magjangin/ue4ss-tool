@@ -338,7 +338,17 @@ public partial class MainWindow : Window
 
     // ── 패키지 목록 ─────────────────────────────────────────────
 
-    private async void OnRefreshPackagesClick(object? sender, RoutedEventArgs e) => await LoadPackagesAsync();
+    private async void OnRefreshPackagesClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await LoadPackagesAsync();
+        }
+        catch (Exception ex)
+        {
+            ActionLog.Text = "패키지 목록 새로고침 실패: " + ex.Message;
+        }
+    }
 
     private async Task LoadPackagesAsync()
     {
@@ -372,9 +382,16 @@ public partial class MainWindow : Window
 
     private async void OnInstallClick(object? sender, RoutedEventArgs e)
     {
-        if (SelectedGame is not { } game || SelectedPackage is not { } package) return;
-        await InstallAsync(game, package.Label, package,
-            async (progress, ct) => await Ue4ssReleases.DownloadAsync(package, progress, ct));
+        try
+        {
+            if (SelectedGame is not { } game || SelectedPackage is not { } package) return;
+            await InstallAsync(game, package.Label, package,
+                async (progress, ct) => await Ue4ssReleases.DownloadAsync(package, progress, ct));
+        }
+        catch (Exception ex)
+        {
+            ActionLog.Text = "설치 시작 실패: " + ex.Message;
+        }
     }
 
     private async void OnInstallLocalClick(object? sender, RoutedEventArgs e)
