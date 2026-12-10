@@ -20,6 +20,16 @@ public static class Ue4ssSettings
     /// <summary>로그 콘솔 창, GUI 창 사용, GUI 창을 처음부터 보이기.</summary>
     internal static readonly string[] ConsoleKeys = { "ConsoleEnabled", "GuiConsoleEnabled", "GuiConsoleVisible" };
 
+    private static int IndexOfConsoleKey(ReadOnlySpan<char> key)
+    {
+        for (int i = 0; i < ConsoleKeys.Length; i++)
+        {
+            if (key.Equals(ConsoleKeys[i], StringComparison.OrdinalIgnoreCase))
+                return i;
+        }
+        return -1;
+    }
+
     /// <summary>파일의 콘솔 창 설정을 켠다. 바꾼 것이 있으면 true.</summary>
     public static bool ForceConsoleOn(string path) => Rewrite(path, (string t, out bool c) => ForceConsoleOn(t, out c));
 
@@ -62,32 +72,33 @@ public static class Ue4ssSettings
     /// <summary>문자열 내의 콘솔 창 설정이 모두 1로 켜져 있는지 확인한다.</summary>
     internal static bool IsConsoleEnabled(string text)
     {
-        var newline = text.Contains("\r\n") ? "\r\n" : "\n";
-        var lines = text.Split(newline);
+        Span<bool> states = stackalloc bool[ConsoleKeys.Length];
         var inDebug = false;
-        var onCount = 0;
 
-        foreach (var rawLine in lines)
+        foreach (var rawLine in text.AsSpan().EnumerateLines())
         {
             var trimmed = rawLine.Trim();
-            if (trimmed.StartsWith('[') && trimmed.EndsWith(']'))
+            if (trimmed.Length >= 2 && trimmed[0] == '[' && trimmed[^1] == ']')
             {
                 inDebug = trimmed[1..^1].Trim().Equals(DebugSection, StringComparison.OrdinalIgnoreCase);
                 continue;
             }
-            if (!inDebug || trimmed.StartsWith(';') || trimmed.StartsWith('#')) continue;
+            if (!inDebug || trimmed.IsEmpty || trimmed[0] == ';' || trimmed[0] == '#') continue;
 
             var eq = trimmed.IndexOf('=');
             if (eq < 0) continue;
-            var key = trimmed[..eq].Trim();
-            var val = trimmed[(eq + 1)..].Trim();
+            var keyIdx = IndexOfConsoleKey(trimmed[..eq].Trim());
+            if (keyIdx < 0) continue;
 
-            if (ConsoleKeys.Contains(key, StringComparer.OrdinalIgnoreCase) && val == "1")
-            {
-                onCount++;
-            }
+            var val = trimmed[(eq + 1)..].Trim();
+            states[keyIdx] = val.Equals("1", StringComparison.Ordinal);
         }
-        return onCount >= ConsoleKeys.Length;
+
+        for (int i = 0; i < states.Length; i++)
+        {
+            if (!states[i]) return false;
+        }
+        return true;
     }
 
     /// <summary>
@@ -118,11 +129,12 @@ public static class Ue4ssSettings
 
             var eq = lines[i].IndexOf('=');
             if (eq < 0) continue;
-            var key = lines[i][..eq].Trim();
-            if (!ConsoleKeys.Contains(key, StringComparer.OrdinalIgnoreCase)) continue;
+            var keySpan = lines[i].AsSpan(0, eq).Trim();
+            if (IndexOfConsoleKey(keySpan) < 0) continue;
 
+            var key = keySpan.ToString();
             found.Add(key);
-            if (lines[i][(eq + 1)..].Trim() == "1") continue;
+            if (lines[i].AsSpan(eq + 1).Trim().Equals("1", StringComparison.Ordinal)) continue;
             var indent = lines[i][..(lines[i].Length - lines[i].TrimStart().Length)];
             lines[i] = $"{indent}{key} = 1";
             changed = true;
@@ -172,12 +184,12 @@ public static class Ue4ssSettings
 
             var eq = lines[i].IndexOf('=');
             if (eq < 0) continue;
-            var key = lines[i][..eq].Trim();
-            if (!ConsoleKeys.Contains(key, StringComparer.OrdinalIgnoreCase)) continue;
+            var keySpan = lines[i].AsSpan(0, eq).Trim();
+            if (IndexOfConsoleKey(keySpan) < 0) continue;
 
-            if (lines[i][(eq + 1)..].Trim() == "0") continue;
+            if (lines[i].AsSpan(eq + 1).Trim().Equals("0", StringComparison.Ordinal)) continue;
             var indent = lines[i][..(lines[i].Length - lines[i].TrimStart().Length)];
-            lines[i] = $"{indent}{key} = 0";
+            lines[i] = $"{indent}{keySpan.ToString()} = 0";
             changed = true;
         }
 
