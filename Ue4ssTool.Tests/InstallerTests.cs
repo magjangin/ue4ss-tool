@@ -337,4 +337,25 @@ public class InstallerTests : IDisposable
         Assert.Throws<InstallBlockedException>(() => Ue4ssInstaller.Uninstall(_exeDir, Delete));
         Assert.True(Exists("dwmapi.dll"));
     }
+
+    [Fact]
+    public void 존재하지_않는_exe폴더에는_설치할_수_없다()
+    {
+        var missing = Path.Combine(_exeDir, "missing");
+        Assert.Throws<DirectoryNotFoundException>(() => Ue4ssInstaller.Install(FakeZip.Subfolder(_zips), missing));
+    }
+
+    [Fact]
+    public void 프록시_DLL이_없는_zip은_Analyze에서_거부한다()
+    {
+        Directory.CreateDirectory(_zips);
+        var zipPath = Path.Combine(_zips, "invalid.zip");
+        using (var archive = System.IO.Compression.ZipFile.Open(zipPath, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            var entry = archive.CreateEntry("ue4ss/UE4SS.dll");
+            using var writer = new StreamWriter(entry.Open());
+            writer.Write("dummy");
+        }
+        Assert.Throws<InvalidDataException>(() => Ue4ssInstaller.Analyze(zipPath));
+    }
 }
