@@ -11,8 +11,10 @@ namespace ue4ss_tool;
 /// 스캔할 폴더를 찾는 쪽. 레지스트리와 libraryfolders.vdf 만 읽고,
 /// 게임 폴더 안을 들여다보는 일은 <see cref="UnrealInspector"/> 가 맡는다.
 /// </summary>
-public static class SteamLibraries
+public static partial class SteamLibraries
 {
+    [GeneratedRegex("\"path\"\\s*\"([^\"]+)\"", RegexOptions.CultureInvariant)]
+    private static partial Regex VdfPathRegex();
     /// <summary>레지스트리/기본 경로에서 Steam 설치 폴더를 찾는다.</summary>
     public static string? FindSteamPath()
     {
@@ -145,7 +147,7 @@ public static class SteamLibraries
                 try
                 {
                     var text = File.ReadAllText(vdf);
-                    foreach (Match m in Regex.Matches(text, "\"path\"\\s*\"([^\"]+)\""))
+                    foreach (Match m in VdfPathRegex().Matches(text))
                     {
                         var parsed = NormalizeDrive(m.Groups[1].Value.Replace("\\\\", "\\"));
                         if (Directory.Exists(parsed) && libs.Add(parsed))
@@ -157,18 +159,19 @@ public static class SteamLibraries
         }
 
         // 4. 각 라이브러리에서 실제로 존재하는 common 폴더만 반환
+        var seenResults = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var results = new List<string>();
         foreach (var lib in libs)
         {
             var common = Path.Combine(lib, "steamapps", "common");
-            if (Directory.Exists(common) && !results.Any(x => string.Equals(x, common, StringComparison.OrdinalIgnoreCase)))
+            if (Directory.Exists(common) && seenResults.Add(common))
                 results.Add(common);
         }
 
         // 5. Steam 외부에 보존된 독립 언리얼 게임 폴더들도 함께 반환
         foreach (var preserved in FindPreservedGameFolders())
         {
-            if (!results.Any(x => string.Equals(x, preserved, StringComparison.OrdinalIgnoreCase)))
+            if (seenResults.Add(preserved))
                 results.Add(preserved);
         }
 

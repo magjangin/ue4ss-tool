@@ -98,7 +98,7 @@ public sealed record Ue4ssState
 }
 
 /// <summary>게임 exe 폴더에서 UE4SS 설치 상태를 읽는다. 파일을 바꾸지 않는다.</summary>
-public static class Ue4ssDetector
+public static partial class Ue4ssDetector
 {
     public const string CoreDll = "UE4SS.dll";
     public const string SettingsFile = "UE4SS-settings.ini";
@@ -243,11 +243,14 @@ public static class Ue4ssDetector
         return null;
     }
 
+    [GeneratedRegex(@"\bv(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z][0-9A-Za-z.\-]*)?)", RegexOptions.CultureInvariant)]
+    private static partial Regex LogVersionRegex();
+
     /// <summary>로그 한 줄에서 <c>UE4SS … v3.0.1-…</c> 형태의 버전을 뽑는다.</summary>
     internal static string? VersionFromLogLine(string line)
     {
         if (line.IndexOf("UE4SS", StringComparison.OrdinalIgnoreCase) < 0) return null;
-        var m = Regex.Match(line, @"\bv(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z][0-9A-Za-z.\-]*)?)");
+        var m = LogVersionRegex().Match(line);
         return m.Success ? "v" + m.Groups[1].Value : null;
     }
 

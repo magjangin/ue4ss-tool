@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -35,7 +36,7 @@ public sealed class UnrealInspection
 /// 실제 게임을 띄우기만 하는 작은 런처다.
 /// </para>
 /// </summary>
-public static class UnrealInspector
+public static partial class UnrealInspector
 {
     /// <summary>우선순위 순. Game Pass 판은 WinGDK 를 쓴다.</summary>
     private static readonly string[] Platforms = { "Win64", "WinGDK", "Win32" };
@@ -48,12 +49,13 @@ public static class UnrealInspector
     };
 
     /// <summary>게임 exe 후보에서 빼는 보조 실행 파일.</summary>
-    private static readonly Regex HelperExe = new(
+    [GeneratedRegex(
         @"^(CrashReportClient|UnrealCEFSubProcess|EpicWebHelper|UE4PrereqSetup.*|UEPrereqSetup.*|start_protected_game|EasyAntiCheat.*|BEService.*|.*_BE|.*Setup.*|.*Installer.*|.*Uninst.*|UE3ShaderCompileWorker|ShaderCompileWorker|curl|7za?)\.exe$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex HelperExeRegex();
 
-    private static readonly Regex ShippingExe = new(
-        @"-(Win64|WinGDK|Win32)-Shipping\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    [GeneratedRegex(@"-(Win64|WinGDK|Win32)-Shipping\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ShippingExeRegex();
 
     private static readonly EnumerationOptions TopOnly = new()
     {
@@ -172,7 +174,7 @@ public static class UnrealInspector
 
             var exe = PickGameExe(exeDir, Path.GetFileName(dir));
             if (exe is null) continue;
-            return new ProjectCandidate(dir, exeDir, platform, exe, ShippingExe.IsMatch(Path.GetFileName(exe)), depth);
+            return new ProjectCandidate(dir, exeDir, platform, exe, ShippingExeRegex().IsMatch(Path.GetFileName(exe)), depth);
         }
         return null;
     }
@@ -188,13 +190,13 @@ public static class UnrealInspector
         try
         {
             exes = new DirectoryInfo(exeDir).EnumerateFiles("*.exe", TopOnly)
-                .Where(f => !HelperExe.IsMatch(f.Name))
+                .Where(f => !HelperExeRegex().IsMatch(f.Name))
                 .ToList();
         }
         catch { return null; }
         if (exes.Count == 0) return null;
 
-        var shipping = exes.Where(f => ShippingExe.IsMatch(f.Name)).ToList();
+        var shipping = exes.Where(f => ShippingExeRegex().IsMatch(f.Name)).ToList();
         if (shipping.Count > 0)
         {
             return (shipping.FirstOrDefault(f => projectName is not null &&
@@ -258,15 +260,20 @@ public static class UnrealInspector
 
     private static AntiCheat DetectAntiCheat(string installDir, string? exeDir)
     {
+        var found = CheckAntiCheatDir(installDir);
+        if (exeDir is not null && !string.Equals(exeDir, installDir, StringComparison.OrdinalIgnoreCase))
+            found |= CheckAntiCheatDir(exeDir);
+        return found;
+    }
+
+    private static AntiCheat CheckAntiCheatDir(string dir)
+    {
         var found = AntiCheat.None;
-        foreach (var dir in new[] { installDir, exeDir }.OfType<string>())
-        {
-            if (Directory.Exists(Path.Combine(dir, "EasyAntiCheat")) ||
-                File.Exists(Path.Combine(dir, "start_protected_game.exe")))
-                found |= AntiCheat.EasyAntiCheat;
-            if (Directory.Exists(Path.Combine(dir, "BattlEye")) || HasFiles(dir, "*_BE.exe"))
-                found |= AntiCheat.BattlEye;
-        }
+        if (Directory.Exists(Path.Combine(dir, "EasyAntiCheat")) ||
+            File.Exists(Path.Combine(dir, "start_protected_game.exe")))
+            found |= AntiCheat.EasyAntiCheat;
+        if (Directory.Exists(Path.Combine(dir, "BattlEye")) || HasFiles(dir, "*_BE.exe"))
+            found |= AntiCheat.BattlEye;
         return found;
     }
 
@@ -301,13 +308,14 @@ public static class UnrealInspector
         return null;
     }
 
-    private static readonly Regex BranchRegex = new(@"\+UE([45])\+Release-(\d)\.(\d{1,2})", RegexOptions.CultureInvariant);
+    [GeneratedRegex(@"\+UE([45])\+Release-(\d)\.(\d{1,2})", RegexOptions.CultureInvariant)]
+    private static partial Regex BranchRegex();
 
     /// <summary><c>++UE5+Release-5.5-CL-…</c> 에서 (5, 5) 를 뽑는다.</summary>
     internal static (int Major, int Minor)? BranchVersion(string? text)
     {
         if (string.IsNullOrEmpty(text)) return null;
-        var m = BranchRegex.Match(text);
+        var m = BranchRegex().Match(text);
         if (!m.Success) return null;
         int major = int.Parse(m.Groups[2].Value), minor = int.Parse(m.Groups[3].Value);
         return EngineVersion.IsPlausible(major, minor) ? (major, minor) : null;
@@ -326,37 +334,43 @@ public static class UnrealInspector
     {
         const int ChunkSize = 4 << 20;
         const int Overlap = 64;
-        var buffer = new byte[ChunkSize + Overlap];
-
-        using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16, FileOptions.SequentialScan);
-        int carried = 0;
-        while (true)
+        var buffer = ArrayPool<byte>.Shared.Rent(ChunkSize + Overlap);
+        try
         {
-            int read = fs.Read(buffer, carried, ChunkSize);
-            if (read <= 0) break;
-            int length = carried + read;
-            var span = buffer.AsSpan(0, length);
-
-            foreach (var needle in BranchNeedles)
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16, FileOptions.SequentialScan);
+            int carried = 0;
+            while (true)
             {
-                int start = 0;
-                while (start < span.Length)
-                {
-                    int at = span[start..].IndexOf(needle);
-                    if (at < 0) break;
-                    at += start;
-                    bool wide = needle.Length > 1 && needle[1] == 0;
-                    var tail = DecodeTail(span[at..], wide);
-                    if (BranchVersion(tail) is { } v) return v;
-                    start = at + needle.Length;
-                }
-            }
+                int read = fs.Read(buffer, carried, ChunkSize);
+                if (read <= 0) break;
+                int length = carried + read;
+                var span = buffer.AsSpan(0, length);
 
-            // 다음 청크 앞에 끝부분을 붙여 경계에 걸친 문자열을 잇는다.
-            carried = Math.Min(Overlap, length);
-            span[(length - carried)..].CopyTo(buffer);
+                foreach (var needle in BranchNeedles)
+                {
+                    int start = 0;
+                    while (start < span.Length)
+                    {
+                        int at = span[start..].IndexOf(needle);
+                        if (at < 0) break;
+                        at += start;
+                        bool wide = needle.Length > 1 && needle[1] == 0;
+                        var tail = DecodeTail(span[at..], wide);
+                        if (BranchVersion(tail) is { } v) return v;
+                        start = at + needle.Length;
+                    }
+                }
+
+                // 다음 청크 앞에 끝부분을 붙여 경계에 걸친 문자열을 잇는다.
+                carried = Math.Min(Overlap, length);
+                span[(length - carried)..].CopyTo(buffer);
+            }
+            return null;
         }
-        return null;
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     private static string DecodeTail(ReadOnlySpan<byte> bytes, bool wide)
