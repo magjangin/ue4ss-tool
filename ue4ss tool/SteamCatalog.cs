@@ -83,10 +83,13 @@ public sealed class SteamCatalog
     }
 }
 
-public static class GameNames
+public static partial class GameNames
 {
+    [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant)]
+    private static partial Regex WhitespaceRegex();
+
     /// <summary>정렬용 키. 공백·NFC·아포스트로피를 정규화한다.</summary>
-    public static string Normalize(string name) => Regex.Replace(
+    public static string Normalize(string name) => WhitespaceRegex().Replace(
         name.Normalize(NormalizationForm.FormC).Replace('‘', '\'').Replace('’', '\''),
-        @"\s+", " ").Trim();
+        " ").Trim();
 }
