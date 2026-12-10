@@ -103,4 +103,44 @@ public class ReleaseTests
             try { Directory.Delete(cache, recursive: true); } catch { }
         }
     }
+
+    [Fact]
+    public void 캐시_태그_비교는_대소문자를_구분하지_않는다()
+    {
+        var cache = Path.Combine(Path.GetTempPath(), "ue4ss-tool-tests", Guid.NewGuid().ToString("N"));
+        var saved = Ue4ssReleases.CacheDir;
+        try
+        {
+            Ue4ssReleases.CacheDir = cache;
+            var zip = FakeZip.Subfolder(Path.Combine(cache, "Experimental-Latest"));
+            var target = Path.Combine(cache, "Experimental-Latest", "UE4SS_v9.9.9.zip");
+            File.Move(zip, target);
+
+            var cached = Assert.Single(Ue4ssReleases.FromCache());
+            Assert.True(cached.IsExperimental);
+        }
+        finally
+        {
+            Ue4ssReleases.CacheDir = saved;
+            try { Directory.Delete(cache, recursive: true); } catch { }
+        }
+    }
+
+    [Fact]
+    public async Task 캐시와_URL이_모두_없으면_FileNotFoundException()
+    {
+        var cache = Path.Combine(Path.GetTempPath(), "ue4ss-tool-tests", Guid.NewGuid().ToString("N"));
+        var saved = Ue4ssReleases.CacheDir;
+        try
+        {
+            Ue4ssReleases.CacheDir = cache;
+            var pkg = new Ue4ssPackage("v3.0.1", false, false, "UE4SS_v3.0.1.zip", 123, DateTimeOffset.UtcNow, "");
+            await Assert.ThrowsAsync<FileNotFoundException>(() => Ue4ssReleases.DownloadAsync(pkg));
+        }
+        finally
+        {
+            Ue4ssReleases.CacheDir = saved;
+            try { Directory.Delete(cache, recursive: true); } catch { }
+        }
+    }
 }
