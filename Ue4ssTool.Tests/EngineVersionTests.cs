@@ -126,4 +126,27 @@ public class EngineVersionTests
             ["UE5.4", "UE4SS 꺼짐", "안티치트"],
             game.Tags.Select(t => t.Text));
     }
+
+    [Fact]
+    public void 청크_4MB_경계에_걸친_브랜치_문자열도_읽는다()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            const int chunkSize = 4 << 20;
+            var payload = new byte[chunkSize + 64];
+            var marker = Encoding.ASCII.GetBytes("++UE5+Release-5.4\0");
+            Array.Copy(marker, 0, payload, chunkSize - 6, marker.Length);
+            File.WriteAllBytes(path, payload);
+
+            Assert.Equal((5, 4), UnrealInspector.ScanBranchString(path));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void GameNames_Normalize_공백과_아포스트로피를_정규화한다()
+    {
+        Assert.Equal("A's Game", GameNames.Normalize("  A’s   Game \t "));
+    }
 }
