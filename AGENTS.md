@@ -103,6 +103,7 @@
 - **v0.1.0**: `MainWindow` `OnOpenedAsync` 예외 방어 및 창 종료 `CancellationTokenSource` 도입, `Process.Start` 핸들 `Dispose`, `GameProcess.IsRunning` 백그라운드 오프로드, `Converters.TagBrush` 불변 브러시 캐싱, `<Version>0.1.0</Version>` 추가. 테스트 98개 통과(실측). GUI 실기 확인은 **미확인**.
 - **v0.1.1**: `Ue4ssSettings.IsConsoleEnabled` 중복/덮어쓰기 키 오판 버그 수정, `Span`/`EnumerateLines` 및 `IndexOfConsoleKey`로 LINQ·문자열 분할 할당 제거. 테스트 99개 통과(실측).
 - **v0.1.2**: `UnrealInspector.ScanBranchString` 4MB LOH 할당을 `ArrayPool<byte>.Shared`로 대체, `UnrealInspector`·`Ue4ssDetector`·`GameNames`·`SteamLibraries` 정규식을 `[GeneratedRegex]`로 전환, `FindCommonFolders` 중복 검사를 `HashSet`으로 개선. 테스트 101개 통과(실측).
+- **v0.1.3**: `Ue4ssReleases.DownloadAsync` `ArrayPool<byte>.Shared` 버퍼 재사용 및 실패/취소 시 `.part` 임시 파일 정리, `FromCache` 대소문자 무시 태그 비교, `Ue4ssDetector.FirstNonEmpty` LINQ 할당 제거. 테스트 103개 통과(실측).
 
 ## 7. 다음 작업자에게
 
