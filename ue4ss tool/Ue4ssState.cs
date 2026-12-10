@@ -254,6 +254,12 @@ public static partial class Ue4ssDetector
         return m.Success ? "v" + m.Groups[1].Value : null;
     }
 
-    private static string? FirstNonEmpty(params string?[] values) =>
-        values.Select(v => v?.Trim()).FirstOrDefault(v => !string.IsNullOrEmpty(v) && v != "0.0.0.0");
+    private static string? FirstNonEmpty(string? first, string? second)
+    {
+        var a = first?.Trim();
+        if (!string.IsNullOrEmpty(a) && a != "0.0.0.0") return a;
+        var b = second?.Trim();
+        if (!string.IsNullOrEmpty(b) && b != "0.0.0.0") return b;
+        return null;
+    }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -158,8 +159,14 @@ public static class Ue4ssReleases
                     bool isDev = name.StartsWith("zDEV-UE4SS", StringComparison.OrdinalIgnoreCase);
                     if (!isDev && !name.StartsWith("UE4SS_", StringComparison.OrdinalIgnoreCase)) continue;
                     var info = new FileInfo(zip);
-                    list.Add(new Ue4ssPackage(tag, tag == ExperimentalTag, isDev, name, info.Length,
-                        info.LastWriteTimeUtc, DownloadUrl: ""));
+                    list.Add(new Ue4ssPackage(
+                        tag,
+                        string.Equals(tag, ExperimentalTag, StringComparison.OrdinalIgnoreCase),
+                        isDev,
+                        name,
+                        info.Length,
+                        info.LastWriteTimeUtc,
+                        DownloadUrl: ""));
                 }
             }
         }
@@ -189,32 +196,41 @@ public static class Ue4ssReleases
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var part = path + ".part";
-
-        using (var response = await Http.GetAsync(package.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
+        var buffer = ArrayPool<byte>.Shared.Rent(1 << 16);
+        try
         {
-            response.EnsureSuccessStatusCode();
-            var total = response.Content.Headers.ContentLength ?? package.Size;
-
-            await using var input = await response.Content.ReadAsStreamAsync(ct);
-            await using var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
-            var buffer = new byte[1 << 16];
-            long done = 0;
-            int n;
-            while ((n = await input.ReadAsync(buffer, ct)) > 0)
+            using (var response = await Http.GetAsync(package.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
             {
-                await output.WriteAsync(buffer.AsMemory(0, n), ct);
-                done += n;
-                if (total > 0) progress?.Report((double)done / total);
-            }
-        }
+                response.EnsureSuccessStatusCode();
+                var total = response.Content.Headers.ContentLength ?? package.Size;
 
-        if (!IsZip(part))
-        {
-            File.Delete(part);
-            throw new InvalidDataException("받은 파일이 zip 이 아닙니다.");
+                await using var input = await response.Content.ReadAsStreamAsync(ct);
+                await using var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
+                long done = 0;
+                int n;
+                while ((n = await input.ReadAsync(buffer, ct)) > 0)
+                {
+                    await output.WriteAsync(buffer.AsMemory(0, n), ct);
+                    done += n;
+                    if (total > 0) progress?.Report((double)done / total);
+                }
+            }
+
+            if (!IsZip(part))
+                throw new InvalidDataException("받은 파일이 zip 이 아닙니다.");
+
+            File.Move(part, path, overwrite: true);
+            return path;
         }
-        File.Move(part, path, overwrite: true);
-        return path;
+        catch
+        {
+            try { if (File.Exists(part)) File.Delete(part); } catch { }
+            throw;
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     private static bool IsZip(string path)
