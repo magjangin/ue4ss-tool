@@ -17,6 +17,7 @@ namespace ue4ss_tool;
 public partial class MainWindow : Window
 {
     private readonly ObservableCollection<UnrealGame> _view = new();
+    private readonly CancellationTokenSource _windowCts = new();
     private ScanResult? _last;
     private bool _busy;
 
@@ -24,7 +25,27 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         GameList.ItemsSource = _view;
-        Opened += async (_, _) => await LoadPackagesAsync();
+        Opened += OnOpenedAsync;
+        Closed += (_, _) =>
+        {
+            _windowCts.Cancel();
+            _windowCts.Dispose();
+        };
+    }
+
+    private async void OnOpenedAsync(object? sender, EventArgs e)
+    {
+        try
+        {
+            await LoadPackagesAsync(_windowCts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            ActionLog.Text = "패키지 목록 초기화 실패: " + ex.Message;
+        }
     }
 
     /// <summary>선택된 보기. 값은 ComboBoxItem 의 Tag 에서 읽는다.</summary>
@@ -324,7 +345,7 @@ public partial class MainWindow : Window
     /// <summary>게임이 실행 중이면 안내 창을 띄우고 true. 파일을 건드리는 작업 앞에서 쓴다.</summary>
     private async Task<bool> IsGameRunningAsync(UnrealGame game)
     {
-        if (!GameProcess.IsRunning(game.GameExe)) return false;
+        if (!await Task.Run(() => GameProcess.IsRunning(game.GameExe))) return false;
         await ConfirmDialog.ShowAsync(this, "게임 실행 중", "게임이 실행 중입니다. 종료한 뒤 다시 시도하세요.");
         return true;
     }
@@ -342,7 +363,10 @@ public partial class MainWindow : Window
     {
         try
         {
-            await LoadPackagesAsync();
+            await LoadPackagesAsync(_windowCts.Token);
+        }
+        catch (OperationCanceledException)
+        {
         }
         catch (Exception ex)
         {
@@ -350,7 +374,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task LoadPackagesAsync()
+    private async Task LoadPackagesAsync(CancellationToken ct = default)
     {
         PackageCombo.Items.Clear();
         PackageCombo.PlaceholderText = "(릴리스 목록을 불러오는 중…)";
@@ -358,7 +382,11 @@ public partial class MainWindow : Window
         string? note = null;
         try
         {
-            packages = await Ue4ssReleases.FetchAsync();
+            packages = await Ue4ssReleases.FetchAsync(ct);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
         }
         catch (Exception ex)
         {
@@ -430,7 +458,7 @@ public partial class MainWindow : Window
         {
             ActionLog.Text = $"{packageLabel} 준비 중…";
             var progress = new Progress<double>(v => DownloadBar.Value = v);
-            var zip = await getZip(progress, CancellationToken.None);
+            var zip = await getZip(progress, _windowCts.Token);
 
             var info = await Task.Run(() => Ue4ssInstaller.Preflight(zip, exeDir));
             DownloadBar.IsVisible = false;
@@ -473,6 +501,10 @@ public partial class MainWindow : Window
             log.Append("게임을 실행하면 UE4SS 콘솔 창과 GUI 창이 함께 뜹니다(GUI 는 기본 Ctrl+O 로 숨기기/보이기). " +
                        "안 뜨면 「로그 열기」로 UE4SS.log 를 확인하세요.");
             ActionLog.Text = log.ToString();
+        }
+        catch (OperationCanceledException)
+        {
+            ActionLog.Text = "작업이 취소되었습니다.";
         }
         catch (InstallBlockedException ex)
         {
@@ -522,6 +554,10 @@ public partial class MainWindow : Window
             Refresh(game);
             ActionLog.Text = $"제거 완료 — {removed.Count}개 항목을 휴지통으로 보냈습니다.";
         }
+        catch (OperationCanceledException)
+        {
+            ActionLog.Text = "작업이 취소되었습니다.";
+        }
         catch (InstallBlockedException ex)
         {
             Refresh(game);
@@ -550,6 +586,10 @@ public partial class MainWindow : Window
             ActionLog.Text = enable
                 ? "UE4SS 를 켰습니다. 다음 실행부터 불러옵니다."
                 : "UE4SS 를 껐습니다(프록시 DLL 이름에 .disabled 를 붙임). 모드와 설정은 그대로 남아 있습니다.";
+        }
+        catch (OperationCanceledException)
+        {
+            ActionLog.Text = "작업이 취소되었습니다.";
         }
         catch (InstallBlockedException ex)
         {
@@ -614,12 +654,19 @@ public partial class MainWindow : Window
     private void Launch(string? path, bool notepadFallback)
     {
         if (string.IsNullOrEmpty(path)) return;
-        try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+        try
+        {
+            using var _ = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        }
         catch (Exception ex)
         {
             if (notepadFallback)
             {
-                try { Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true }); return; }
+                try
+                {
+                    using var _ = Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });
+                    return;
+                }
                 catch (Exception inner) { ex = inner; }
             }
             ActionLog.Text = "열지 못했습니다: " + ex.Message;

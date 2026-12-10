@@ -104,4 +104,20 @@ public class Ue4ssStateTests : IDisposable
             ["[00:00:01] UE4SS - v3.0.1-1136-g35d1795d - Git SHA #35d1795d"]);
         Assert.Equal("v3.0.1-1136-g35d1795d", Ue4ssDetector.Detect(_dir).Version);
     }
+
+    [Fact]
+    public void TagBrush_는_동일한_캐시_인스턴스를_반환한다()
+    {
+        var first = Converters.TagBrush.Convert(TagKind.UE5, typeof(Avalonia.Media.IBrush), null, System.Globalization.CultureInfo.InvariantCulture);
+        var second = Converters.TagBrush.Convert(TagKind.UE5, typeof(Avalonia.Media.IBrush), null, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.NotNull(first);
+        Assert.Same(first, second);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(@"C:\__nonexistent_ue4ss_test_dir__\NonExistentGame-Win64-Shipping.exe")]
+    public void GameProcess_IsRunning_존재하지_않는_경로는_false(string? exePath)
+        => Assert.False(GameProcess.IsRunning(exePath));
 }
