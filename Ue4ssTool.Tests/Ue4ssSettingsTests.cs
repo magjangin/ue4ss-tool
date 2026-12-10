@@ -147,4 +147,14 @@ public class Ue4ssSettingsTests : IDisposable
         Assert.True(changed);
         Assert.False(Ue4ssSettings.IsConsoleEnabled(result));
     }
+
+    [Fact]
+    public void IsConsoleEnabled_중복키가_있어도_세_키가_모두_1이어야_true()
+    {
+        var duplicateText = "[Debug]\nConsoleEnabled = 1\nConsoleEnabled = 1\nConsoleEnabled = 1\nGuiConsoleVisible = 0\n";
+        Assert.False(Ue4ssSettings.IsConsoleEnabled(duplicateText));
+
+        var overriddenText = "[Debug]\nConsoleEnabled = 1\nGuiConsoleEnabled = 1\nGuiConsoleVisible = 1\nConsoleEnabled = 0\n";
+        Assert.False(Ue4ssSettings.IsConsoleEnabled(overriddenText));
+    }
 }
