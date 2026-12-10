@@ -8,7 +8,8 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
 ![Avalonia UI](https://img.shields.io/badge/Avalonia%20UI-12.2.1-8B5CF6?logo=avalonia&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-94%20passed-brightgreen?logo=xunit&logoColor=white)
+![Version](https://img.shields.io/badge/Version-v0.1.0-0EA5E9)
+![Tests](https://img.shields.io/badge/Tests-98%20passed-brightgreen?logo=xunit&logoColor=white)
 
 **Steam에 설치된 언리얼 엔진(UE4/UE5/UE3) 게임을 자동으로 찾아내고,<br/>[RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 모드 로더를 원클릭으로 설치·업데이트·관리하는 Windows 데스크톱 도구**
 
