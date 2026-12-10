@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -227,41 +228,54 @@ public static class Ue4ssInstaller
             return new List<string>();
 
         var items = new List<string>();
+        void AddIfExists(string p)
+        {
+            if (File.Exists(p) || Directory.Exists(p)) items.Add(p);
+        }
+
         // 프록시는 켜진 것·꺼진 것 모두.
         var proxyName = current.ProxyPath is null ? null : Path.GetFileName(current.ProxyPath);
         if (proxyName is not null)
         {
             var baseName = proxyName.EndsWith(Ue4ssDetector.DisabledSuffix, StringComparison.OrdinalIgnoreCase)
                 ? proxyName[..^Ue4ssDetector.DisabledSuffix.Length] : proxyName;
-            items.Add(Path.Combine(exeDir, baseName));
-            items.Add(Path.Combine(exeDir, baseName + Ue4ssDetector.DisabledSuffix));
+            AddIfExists(Path.Combine(exeDir, baseName));
+            AddIfExists(Path.Combine(exeDir, baseName + Ue4ssDetector.DisabledSuffix));
         }
 
         if (current.CoreLayout == Ue4ssLayout.Subfolder)
         {
-            items.Add(Path.Combine(exeDir, Ue4ssDetector.SubfolderName));
+            AddIfExists(Path.Combine(exeDir, Ue4ssDetector.SubfolderName));
         }
         else
         {
-            items.AddRange(FlatItems.Select(n => Path.Combine(exeDir, n)));
-            items.AddRange(MarkedFlatItems.Select(n => Path.Combine(exeDir, n)).Where(MentionsUe4ss));
+            foreach (var n in FlatItems) AddIfExists(Path.Combine(exeDir, n));
+            foreach (var n in MarkedFlatItems)
+            {
+                var path = Path.Combine(exeDir, n);
+                if (MentionsUe4ss(path)) items.Add(path);
+            }
         }
 
-        return items.Where(p => File.Exists(p) || Directory.Exists(p)).ToList();
+        return items;
     }
 
     /// <summary>파일 앞부분(8KB)에 "UE4SS" 가 적혀 있는가.</summary>
     private static bool MentionsUe4ss(string path)
     {
+        var buffer = ArrayPool<char>.Shared.Rent(8192);
         try
         {
             if (!File.Exists(path)) return false;
             using var reader = new StreamReader(path);
-            var buffer = new char[8192];
-            var n = reader.ReadBlock(buffer, 0, buffer.Length);
-            return new string(buffer, 0, n).Contains("UE4SS", StringComparison.OrdinalIgnoreCase);
+            var n = reader.ReadBlock(buffer, 0, 8192);
+            return buffer.AsSpan(0, n).Contains("UE4SS", StringComparison.OrdinalIgnoreCase);
         }
         catch { return false; }
+        finally
+        {
+            ArrayPool<char>.Shared.Return(buffer);
+        }
     }
 
     /// <summary>

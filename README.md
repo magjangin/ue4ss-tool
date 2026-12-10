@@ -8,8 +8,8 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
 ![Avalonia UI](https://img.shields.io/badge/Avalonia%20UI-12.2.1-8B5CF6?logo=avalonia&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
-![Version](https://img.shields.io/badge/Version-v0.1.3-0EA5E9)
-![Tests](https://img.shields.io/badge/Tests-103%20passed-brightgreen?logo=xunit&logoColor=white)
+![Version](https://img.shields.io/badge/Version-v0.1.4-0EA5E9)
+![Tests](https://img.shields.io/badge/Tests-105%20passed-brightgreen?logo=xunit&logoColor=white)
 
 **Steam에 설치된 언리얼 엔진(UE4/UE5/UE3) 게임을 자동으로 찾아내고,<br/>[RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 모드 로더를 원클릭으로 설치·업데이트·관리하는 Windows 데스크톱 도구**
 
@@ -105,20 +105,20 @@ UE4SS 버전에 따라 배치 구조가 상이하며, 도구가 이를 자동으
 * **[시스템 아키텍처](docs/architecture.md)**: 계층 구조 및 스캔/설치 데이터 흐름도 (Mermaid 다이어그램)
 * **[언리얼 엔진 판별 알고리즘](docs/engine-detection.md)**: BFS 프로젝트 탐색, exe 우선순위, 4MB 스트림 바이트 스캔
 * **[UE4SS 생명주기 관리](docs/ue4ss-lifecycle.md)**: 사전 충돌 검증(Preflight), 설정 강제 활성화, 휴지통 삭제
-* **[개발 및 테스트 가이드](docs/development-guide.md)**: 빌드 방법, 92개 xUnit 단위 테스트 구조 및 기여 안내
+* **[개발 및 테스트 가이드](docs/development-guide.md)**: 빌드 방법, 105개 xUnit 단위 테스트 구조 및 기여 안내
 
 ---
 
 ## 🧪 테스트 실행
 
-모의 Steam 라이브러리(`FakeLibrary`) 환경을 기반으로 작성된 92개의 xUnit 테스트를 제공합니다.
+모의 Steam 라이브러리(`FakeLibrary`) 환경을 기반으로 작성된 105개의 xUnit 테스트를 제공합니다.
 
 ```powershell
 dotnet test "ue4ss tool.slnx"
 ```
 
 ```text
-통과!  - 실패: 0, 통과: 92, 건너뜀: 0, 전체: 92, 기간: 458 ms - Ue4ssTool.Tests.dll (net10.0)
+통과!  - 실패: 0, 통과: 105, 건너뜀: 0, 전체: 105, 기간: ~450 ms - Ue4ssTool.Tests.dll (net10.0)
 ```
 
 ---
