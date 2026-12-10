@@ -104,6 +104,7 @@
 - **v0.1.1**: `Ue4ssSettings.IsConsoleEnabled` 중복/덮어쓰기 키 오판 버그 수정, `Span`/`EnumerateLines` 및 `IndexOfConsoleKey`로 LINQ·문자열 분할 할당 제거. 테스트 99개 통과(실측).
 - **v0.1.2**: `UnrealInspector.ScanBranchString` 4MB LOH 할당을 `ArrayPool<byte>.Shared`로 대체, `UnrealInspector`·`Ue4ssDetector`·`GameNames`·`SteamLibraries` 정규식을 `[GeneratedRegex]`로 전환, `FindCommonFolders` 중복 검사를 `HashSet`으로 개선. 테스트 101개 통과(실측).
 - **v0.1.3**: `Ue4ssReleases.DownloadAsync` `ArrayPool<byte>.Shared` 버퍼 재사용 및 실패/취소 시 `.part` 임시 파일 정리, `FromCache` 대소문자 무시 태그 비교, `Ue4ssDetector.FirstNonEmpty` LINQ 할당 제거. 테스트 103개 통과(실측).
+- **v0.1.4**: `Ue4ssInstaller.PlanUninstall`·`MentionsUe4ss` `ArrayPool<char>`/`Span` 기반 할당 제거, `MainWindow.OnScanClick` 창 종료 후 `Dispatcher.UIThread.Post` 가드, `README.md` 테스트 수·버전 표기 최종 동기화. 테스트 105개 통과(실측).
 
 ## 7. 다음 작업자에게
 
