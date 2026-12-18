@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> 本文是韩文 README 的翻译。链接的文档均为韩文。
+> 本文是韩文 README 的翻译。
 
 # 🎮 ue4ss tool
 
@@ -103,13 +103,13 @@ dotnet run --project "ue4ss tool/ue4ss tool.csproj"
 
 ## 📚 详细文档（Documentation）
 
-有关内部工作原理和开发的详细文档，请参阅 **[`docs/`](docs/README.md)**：
+有关内部工作原理和开发的详细文档，请参阅 **[`docs-zh-CN/`](docs-zh-CN/README.md)**：
 
-* **[概述与要解决的问题](docs/overview.md)**：启动器二进制文件 vs 真正的 Shipping 二进制文件，代理注入原理
-* **[系统架构](docs/architecture.md)**：分层结构以及扫描／安装数据流图（Mermaid 图）
-* **[Unreal Engine 判别算法](docs/engine-detection.md)**：BFS 项目搜索、exe 优先级、4MB 流式字节扫描
-* **[UE4SS 生命周期管理](docs/ue4ss-lifecycle.md)**：预先冲突检查（Preflight）、强制启用设置、删除到回收站
-* **[开发与测试指南](docs/development-guide.md)**：构建方法、105 个 xUnit 单元测试的结构以及贡献说明
+* **[概述与要解决的问题](docs-zh-CN/overview.md)**：启动器二进制文件 vs 真正的 Shipping 二进制文件，代理注入原理
+* **[系统架构](docs-zh-CN/architecture.md)**：分层结构以及扫描／安装数据流图（Mermaid 图）
+* **[Unreal Engine 判别算法](docs-zh-CN/engine-detection.md)**：BFS 项目搜索、exe 优先级、4MB 流式字节扫描
+* **[UE4SS 生命周期管理](docs-zh-CN/ue4ss-lifecycle.md)**：预先冲突检查（Preflight）、强制启用设置、删除到回收站
+* **[开发与测试指南](docs-zh-CN/development-guide.md)**：构建方法、105 个 xUnit 单元测试的结构以及贡献说明
 
 ---
 

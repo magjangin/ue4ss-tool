@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> This is a translation of the Korean README. Linked documents are written in Korean.
+> This is a translation of the Korean README.
 
 # 🎮 ue4ss tool
 
@@ -103,13 +103,13 @@ The file layout differs depending on the UE4SS version, and the tool tells them 
 
 ## 📚 Detailed documentation
 
-Documents on the detailed internal workings and development can be found in **[`docs/`](docs/README.md)**:
+Documents on the detailed internal workings and development can be found in **[`docs-en/`](docs-en/README.md)**:
 
-* **[Overview and problems solved](docs/overview.md)**: Launcher binary vs actual Shipping binary, how proxy injection works
-* **[System architecture](docs/architecture.md)**: Layer structure and scan/install data flow diagrams (Mermaid diagrams)
-* **[Unreal Engine detection algorithm](docs/engine-detection.md)**: BFS project search, exe priority, 4MB stream byte scan
-* **[UE4SS lifecycle management](docs/ue4ss-lifecycle.md)**: Pre-install conflict check (Preflight), forced enabling of settings, deletion to the Recycle Bin
-* **[Development and testing guide](docs/development-guide.md)**: How to build, structure of the 105 xUnit unit tests, and contribution guide
+* **[Overview and problems solved](docs-en/overview.md)**: Launcher binary vs actual Shipping binary, how proxy injection works
+* **[System architecture](docs-en/architecture.md)**: Layer structure and scan/install data flow diagrams (Mermaid diagrams)
+* **[Unreal Engine detection algorithm](docs-en/engine-detection.md)**: BFS project search, exe priority, 4MB stream byte scan
+* **[UE4SS lifecycle management](docs-en/ue4ss-lifecycle.md)**: Pre-install conflict check (Preflight), forced enabling of settings, deletion to the Recycle Bin
+* **[Development and testing guide](docs-en/development-guide.md)**: How to build, structure of the 105 xUnit unit tests, and contribution guide
 
 ---
 

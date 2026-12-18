@@ -1,3 +1,5 @@
+[한국어](ue4ss-lifecycle.md) · [English](../docs-en/ue4ss-lifecycle.md) · [日本語](../docs-ja/ue4ss-lifecycle.md) · [简体中文](../docs-zh-CN/ue4ss-lifecycle.md)
+
 # UE4SS 생명주기 관리 (UE4SS Lifecycle)
 
 `ue4ss tool`은 모드 로더의 릴리스 다운로드부터 설치, 설정 파일 패치, 업데이트, 비활성화, 안전 제거까지 전체 생명주기(Lifecycle)를 안전하게 관리합니다.

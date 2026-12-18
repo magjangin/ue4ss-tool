@@ -1,3 +1,5 @@
+[한국어](engine-detection.md) · [English](../docs-en/engine-detection.md) · [日本語](../docs-ja/engine-detection.md) · [简体中文](../docs-zh-CN/engine-detection.md)
+
 # 언리얼 엔진 판별 알고리즘 (Engine Detection)
 
 `ue4ss tool`의 [UnrealInspector.cs](file:///h:/source/repos/ue4ss%20tool/ue4ss%20tool/UnrealInspector.cs)는 게임 폴더를 읽기 전용으로 검사하여 언리얼 엔진 사용 여부, 실제 실행 바이너리, 엔진 세대 및 세부 버전, 안티치트 등을 정밀하게 도출합니다.

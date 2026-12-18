@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> この文書は韓国語 README の翻訳です。リンク先のドキュメントは韓国語で書かれています。
+> この文書は韓国語 README の翻訳です。
 
 # 🎮 ue4ss tool
 
@@ -103,13 +103,13 @@ UE4SS のバージョンによって配置構成が異なり、ツールがこ�
 
 ## 📚 詳細ドキュメント（Documentation）
 
-内部の詳しい動作原理や開発関連のドキュメントは **[`docs/`](docs/README.md)** で確認できます：
+内部の詳しい動作原理や開発関連のドキュメントは **[`docs-ja/`](docs-ja/README.md)** で確認できます：
 
-* **[概要と解決する課題](docs/overview.md)**：ランチャーバイナリ vs 実際の Shipping バイナリ、プロキシ注入の仕組み
-* **[システムアーキテクチャ](docs/architecture.md)**：レイヤー構造とスキャン／インストールのデータフロー図（Mermaid ダイアグラム）
-* **[Unreal Engine 判別アルゴリズム](docs/engine-detection.md)**：BFS によるプロジェクト探索、exe の優先順位、4MB ストリームのバイトスキャン
-* **[UE4SS ライフサイクル管理](docs/ue4ss-lifecycle.md)**：事前の競合検証（Preflight）、設定の強制有効化、ごみ箱への削除
-* **[開発・テストガイド](docs/development-guide.md)**：ビルド方法、105 個の xUnit 単体テストの構成、コントリビューションの案内
+* **[概要と解決する課題](docs-ja/overview.md)**：ランチャーバイナリ vs 実際の Shipping バイナリ、プロキシ注入の仕組み
+* **[システムアーキテクチャ](docs-ja/architecture.md)**：レイヤー構造とスキャン／インストールのデータフロー図（Mermaid ダイアグラム）
+* **[Unreal Engine 判別アルゴリズム](docs-ja/engine-detection.md)**：BFS によるプロジェクト探索、exe の優先順位、4MB ストリームのバイトスキャン
+* **[UE4SS ライフサイクル管理](docs-ja/ue4ss-lifecycle.md)**：事前の競合検証（Preflight）、設定の強制有効化、ごみ箱への削除
+* **[開発・テストガイド](docs-ja/development-guide.md)**：ビルド方法、105 個の xUnit 単体テストの構成、コントリビューションの案内
 
 ---
 
