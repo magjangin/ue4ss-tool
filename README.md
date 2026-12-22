@@ -8,7 +8,7 @@
 <br/><br/>
 
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
-![Avalonia UI](https://img.shields.io/badge/Avalonia%20UI-12.2.1-8B5CF6?logo=avalonia&logoColor=white)
+![Avalonia UI](https://img.shields.io/badge/Avalonia%20UI-12.2.2-8B5CF6?logo=avalonia&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
 ![Version](https://img.shields.io/badge/Version-v0.1.4-0EA5E9)
 ![Tests](https://img.shields.io/badge/Tests-105%20passed-brightgreen?logo=xunit&logoColor=white)
