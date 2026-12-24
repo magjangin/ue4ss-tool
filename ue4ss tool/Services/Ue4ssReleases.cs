@@ -89,9 +89,9 @@ public static class Ue4ssReleases
         var results = await Task.WhenAll(urls.Select(async url =>
         {
             try { return (Packages: ParseRelease(await Http.GetStringAsync(url, ct)), Error: (string?)null); }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
-                return (Packages: new List<Ue4ssPackage>(), Error: ex.Message);
+                return (Packages: new List<Ue4ssPackage>(), Error: ex is OperationCanceledException ? "요청 시간 초과" : ex.Message);
             }
         }));
         foreach (var (list, error) in results)

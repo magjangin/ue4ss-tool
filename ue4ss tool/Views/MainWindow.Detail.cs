@@ -200,16 +200,17 @@ public partial class MainWindow
         {
             packages = await Ue4ssReleases.FetchAsync(ct);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             return;
         }
         catch (Exception ex)
         {
+            var reason = ex is OperationCanceledException ? "요청 시간 초과" : ex.Message;
             packages = Ue4ssReleases.FromCache();
             note = packages.Count > 0
-                ? $"GitHub 에 연결하지 못해 전에 받아 둔 패키지만 보여 줍니다. ({ex.Message})"
-                : $"UE4SS 릴리스 목록을 가져오지 못했습니다. 「새로고침」하거나 「로컬 ZIP으로 설치」를 쓰세요. ({ex.Message})";
+                ? $"GitHub 에 연결하지 못해 전에 받아 둔 패키지만 보여 줍니다. ({reason})"
+                : $"UE4SS 릴리스 목록을 가져오지 못했습니다. 「새로고침」하거나 「로컬 ZIP으로 설치」를 쓰세요. ({reason})";
         }
 
         foreach (var p in packages)

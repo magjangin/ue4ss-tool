@@ -79,10 +79,11 @@ public partial class MainWindow : Window
 
         try
         {
+            var ct = _windowCts.Token;
             var watch = Stopwatch.StartNew();
             var result = await Task.Run(() => UnrealScanner.Scan(roots, msg =>
             {
-                if (!_windowCts.IsCancellationRequested)
+                if (!ct.IsCancellationRequested)
                     Dispatcher.UIThread.Post(() => StatusText.Text = msg);
             }));
             _last = result;

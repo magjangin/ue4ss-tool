@@ -57,6 +57,7 @@ public partial class MainWindow
         if (game.ExeDir is not { } exeDir) return;
         if (await IsGameRunningAsync(game)) return;
 
+        var ct = _windowCts.Token;
         SetBusy(true);
         DownloadBar.IsVisible = true;
         DownloadBar.Value = 0;
@@ -64,7 +65,7 @@ public partial class MainWindow
         {
             ActionLog.Text = $"{packageLabel} 준비 중…";
             var progress = new Progress<double>(v => DownloadBar.Value = v);
-            var zip = await getZip(progress, _windowCts.Token);
+            var zip = await getZip(progress, ct);
 
             var info = await Task.Run(() => Ue4ssInstaller.Preflight(zip, exeDir));
             DownloadBar.IsVisible = false;
@@ -108,7 +109,7 @@ public partial class MainWindow
                        "안 뜨면 「로그 열기」로 UE4SS.log 를 확인하세요.");
             ActionLog.Text = log.ToString();
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             ActionLog.Text = "작업이 취소되었습니다.";
         }
@@ -119,7 +120,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            ActionLog.Text = "설치 실패: " + ex.Message;
+            ActionLog.Text = "설치 실패: " + (ex is OperationCanceledException ? "요청 시간 초과" : ex.Message);
         }
         finally
         {

@@ -2,7 +2,7 @@
 
 스팀 라이브러리의 Unreal Engine 4/5 게임을 탐지해 UE4SS(`dwmapi.dll` 프록시) 릴리스를 안전하게 설치·업데이트·상태 관리하는 데스크톱 앱/도구다(게임 모드 아님).
 기술 스택은 Avalonia UI + .NET(`net10.0-windows`, 솔루션 `ue4ss tool.slnx`, git 원격 `H:\local-repos\ue4ss`)이다.
-v0.1.4 기준 단위 테스트 105개 통과(실측)이며, GUI 실기 동작 확인은 아직 **미확인** 상태다.
+v0.1.5 기준 단위 테스트 105개 통과(실측)이며, GUI 실기 동작 확인은 아직 **미확인** 상태다.
 
 ## 핵심 불변 규칙 (Always-On Invariants)
 
