@@ -193,7 +193,8 @@ public static partial class SteamLibraries
     {
         try
         {
-            var steamapps = Directory.GetParent(commonDir);
+            var trimmed = Path.TrimEndingDirectorySeparator(Path.GetFullPath(commonDir));
+            var steamapps = Directory.GetParent(trimmed);
             if (steamapps is null) return null;
             if (!steamapps.Name.Equals("steamapps", StringComparison.OrdinalIgnoreCase)) return null;
             return steamapps.Parent?.FullName;
