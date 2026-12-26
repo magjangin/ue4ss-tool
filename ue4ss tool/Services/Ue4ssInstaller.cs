@@ -115,7 +115,8 @@ public static class Ue4ssInstaller
         if (!Directory.Exists(exeDir))
             throw new DirectoryNotFoundException($"게임 exe 폴더가 없습니다: {exeDir}");
 
-        var exeRoot = Path.GetFullPath(exeDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        var exeRoot = Path.GetFullPath(exeDir);
+        if (!Path.EndsInDirectorySeparator(exeRoot)) exeRoot += Path.DirectorySeparatorChar;
         using var zip = ZipFile.OpenRead(zipPath);
         var package = Analyze(zip);
         var current = Ue4ssDetector.Detect(exeDir);

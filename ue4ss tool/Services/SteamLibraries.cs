@@ -43,7 +43,7 @@ public static partial class SteamLibraries
     public static bool IsGameDirectory(string dir)
     {
         if (!Directory.Exists(dir)) return false;
-        var dirName = Path.GetFileName(dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        var dirName = Path.GetFileName(Path.TrimEndingDirectorySeparator(dir));
         if (string.Equals(dirName, "common", StringComparison.OrdinalIgnoreCase))
             return false;
 

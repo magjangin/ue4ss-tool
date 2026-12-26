@@ -2,6 +2,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -308,7 +309,7 @@ public static partial class UnrealInspector
         return null;
     }
 
-    [GeneratedRegex(@"\+UE([45])\+Release-(\d)\.(\d{1,2})", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\+UE([45])\+Release-([0-9])\.([0-9]{1,2})", RegexOptions.CultureInvariant)]
     private static partial Regex BranchRegex();
 
     /// <summary><c>++UE5+Release-5.5-CL-…</c> 에서 (5, 5) 를 뽑는다.</summary>
@@ -317,7 +318,9 @@ public static partial class UnrealInspector
         if (string.IsNullOrEmpty(text)) return null;
         var m = BranchRegex().Match(text);
         if (!m.Success) return null;
-        int major = int.Parse(m.Groups[2].Value), minor = int.Parse(m.Groups[3].Value);
+        if (!int.TryParse(m.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int major)
+            || !int.TryParse(m.Groups[3].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int minor))
+            return null;
         return EngineVersion.IsPlausible(major, minor) ? (major, minor) : null;
     }
 
