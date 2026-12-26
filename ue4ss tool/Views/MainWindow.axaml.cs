@@ -17,6 +17,8 @@ public partial class MainWindow : Window
 {
     private readonly ObservableCollection<UnrealGame> _view = new();
     private readonly CancellationTokenSource _windowCts = new();
+    private bool _closed;
+    private int _packageLoadVersion;
     private ScanResult? _last;
     private bool _busy;
 
@@ -27,6 +29,7 @@ public partial class MainWindow : Window
         Opened += OnOpenedAsync;
         Closed += (_, _) =>
         {
+            _closed = true;
             _windowCts.Cancel();
             _windowCts.Dispose();
         };
@@ -34,6 +37,7 @@ public partial class MainWindow : Window
 
     private async void OnOpenedAsync(object? sender, EventArgs e)
     {
+        if (_closed) return;
         try
         {
             await LoadPackagesAsync(_windowCts.Token);
@@ -43,7 +47,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            ActionLog.Text = "패키지 목록 초기화 실패: " + ex.Message;
+            if (!_closed) ActionLog.Text = "패키지 목록 초기화 실패: " + ex.Message;
         }
     }
 
@@ -79,13 +83,18 @@ public partial class MainWindow : Window
 
         try
         {
+            if (_closed) return;
             var ct = _windowCts.Token;
             var watch = Stopwatch.StartNew();
             var result = await Task.Run(() => UnrealScanner.Scan(roots, msg =>
             {
                 if (!ct.IsCancellationRequested)
-                    Dispatcher.UIThread.Post(() => StatusText.Text = msg);
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (!_closed) StatusText.Text = msg;
+                    });
             }));
+            if (_closed) return;
             _last = result;
             ApplyFilter();
 
@@ -102,13 +111,19 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            SummaryText.Text = "스캔 중 오류가 발생했습니다.";
-            StatusText.Text = ex.Message;
+            if (!_closed)
+            {
+                SummaryText.Text = "스캔 중 오류가 발생했습니다.";
+                StatusText.Text = ex.Message;
+            }
         }
         finally
         {
-            Spinner.IsVisible = false;
-            ScanButton.IsEnabled = true;
+            if (!_closed)
+            {
+                Spinner.IsVisible = false;
+                ScanButton.IsEnabled = true;
+            }
         }
     }
 

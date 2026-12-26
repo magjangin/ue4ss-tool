@@ -54,8 +54,8 @@ public partial class MainWindow
         UnrealGame game, string packageLabel, Ue4ssPackage? package,
         Func<IProgress<double>, CancellationToken, Task<string>> getZip)
     {
-        if (game.ExeDir is not { } exeDir) return;
-        if (await IsGameRunningAsync(game)) return;
+        if (game.ExeDir is not { } exeDir || _closed) return;
+        if (await IsGameRunningAsync(game) || _closed) return;
 
         var ct = _windowCts.Token;
         SetBusy(true);
@@ -64,10 +64,14 @@ public partial class MainWindow
         try
         {
             ActionLog.Text = $"{packageLabel} 준비 중…";
-            var progress = new Progress<double>(v => DownloadBar.Value = v);
+            var progress = new Progress<double>(v =>
+            {
+                if (!_closed) DownloadBar.Value = v;
+            });
             var zip = await getZip(progress, ct);
 
             var info = await Task.Run(() => Ue4ssInstaller.Preflight(zip, exeDir));
+            if (_closed || ct.IsCancellationRequested) return;
             DownloadBar.IsVisible = false;
 
             var keep = KeepUserFilesCheck.IsChecked == true;
@@ -93,11 +97,13 @@ public partial class MainWindow
 
             if (!await ConfirmDialog.AskAsync(this, "UE4SS 설치", message.ToString(), isUpdate ? "업데이트" : "설치"))
             {
-                ActionLog.Text = "취소했습니다.";
+                if (!_closed) ActionLog.Text = "취소했습니다.";
                 return;
             }
+            if (_closed || ct.IsCancellationRequested) return;
 
             var report = await Task.Run(() => Ue4ssInstaller.Install(zip, exeDir, keep));
+            if (_closed) return;
             Refresh(game);
 
             var log = new StringBuilder($"{(report.WasUpdate ? "업데이트" : "설치")} 완료 — 파일 {report.Written}개");
@@ -111,21 +117,28 @@ public partial class MainWindow
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            ActionLog.Text = "작업이 취소되었습니다.";
+            if (!_closed) ActionLog.Text = "작업이 취소되었습니다.";
         }
         catch (InstallBlockedException ex)
         {
-            ActionLog.Text = "설치하지 않았습니다.";
-            await ConfirmDialog.ShowAsync(this, "설치할 수 없음", ex.Message);
+            if (!_closed)
+            {
+                ActionLog.Text = "설치하지 않았습니다.";
+                await ConfirmDialog.ShowAsync(this, "설치할 수 없음", ex.Message);
+            }
         }
         catch (Exception ex)
         {
-            ActionLog.Text = "설치 실패: " + (ex is OperationCanceledException ? "요청 시간 초과" : ex.Message);
+            if (!_closed)
+                ActionLog.Text = "설치 실패: " + (ex is OperationCanceledException ? "요청 시간 초과" : ex.Message);
         }
         finally
         {
-            DownloadBar.IsVisible = false;
-            SetBusy(false);
+            if (!_closed)
+            {
+                DownloadBar.IsVisible = false;
+                SetBusy(false);
+            }
         }
     }
 
@@ -133,10 +146,10 @@ public partial class MainWindow
 
     private async void OnUninstallClick(object? sender, RoutedEventArgs e)
     {
-        if (SelectedGame is not { ExeDir: { } exeDir } game) return;
+        if (SelectedGame is not { ExeDir: { } exeDir } game || _closed) return;
         try
         {
-            if (await IsGameRunningAsync(game)) return;
+            if (await IsGameRunningAsync(game) || _closed) return;
 
             var items = Ue4ssInstaller.PlanUninstall(exeDir);
             if (items.Count == 0)
@@ -153,40 +166,47 @@ public partial class MainWindow
             if (game.Ue4ss.ModFolderCount > 0)
                 message.AppendLine().AppendLine($"Mods 폴더의 모드 {game.Ue4ss.ModFolderCount}개도 함께 휴지통으로 갑니다. 필요하면 휴지통에서 되살릴 수 있습니다.");
 
-            if (!await ConfirmDialog.AskAsync(this, "UE4SS 제거", message.ToString(), "휴지통으로 보내기"))
+            if (!await ConfirmDialog.AskAsync(this, "UE4SS 제거", message.ToString(), "휴지통으로 보내기") || _closed)
                 return;
 
             SetBusy(true);
             var removed = await Task.Run(() => Ue4ssInstaller.Uninstall(exeDir));
+            if (_closed) return;
             Refresh(game);
             ActionLog.Text = $"제거 완료 — {removed.Count}개 항목을 휴지통으로 보냈습니다.";
         }
         catch (OperationCanceledException)
         {
-            ActionLog.Text = "작업이 취소되었습니다.";
+            if (!_closed) ActionLog.Text = "작업이 취소되었습니다.";
         }
         catch (InstallBlockedException ex)
         {
-            Refresh(game);
-            await ConfirmDialog.ShowAsync(this, "제거하지 못함", ex.Message);
+            if (!_closed)
+            {
+                Refresh(game);
+                await ConfirmDialog.ShowAsync(this, "제거하지 못함", ex.Message);
+            }
         }
         catch (Exception ex)
         {
-            Refresh(game);
-            ActionLog.Text = "제거 실패: " + ex.Message;
+            if (!_closed)
+            {
+                Refresh(game);
+                ActionLog.Text = "제거 실패: " + ex.Message;
+            }
         }
         finally
         {
-            SetBusy(false);
+            if (!_closed) SetBusy(false);
         }
     }
 
     private async void OnToggleClick(object? sender, RoutedEventArgs e)
     {
-        if (SelectedGame is not { ExeDir: { } exeDir } game) return;
+        if (SelectedGame is not { ExeDir: { } exeDir } game || _closed) return;
         try
         {
-            if (await IsGameRunningAsync(game)) return;
+            if (await IsGameRunningAsync(game) || _closed) return;
             var enable = game.Ue4ss.IsDisabled;
             Ue4ssInstaller.SetEnabled(exeDir, enable);
             Refresh(game);
@@ -196,17 +216,23 @@ public partial class MainWindow
         }
         catch (OperationCanceledException)
         {
-            ActionLog.Text = "작업이 취소되었습니다.";
+            if (!_closed) ActionLog.Text = "작업이 취소되었습니다.";
         }
         catch (InstallBlockedException ex)
         {
-            Refresh(game);
-            await ConfirmDialog.ShowAsync(this, "바꾸지 못함", ex.Message);
+            if (!_closed)
+            {
+                Refresh(game);
+                await ConfirmDialog.ShowAsync(this, "바꾸지 못함", ex.Message);
+            }
         }
         catch (Exception ex)
         {
-            Refresh(game);
-            ActionLog.Text = "실패: " + ex.Message;
+            if (!_closed)
+            {
+                Refresh(game);
+                ActionLog.Text = "실패: " + ex.Message;
+            }
         }
     }
 
@@ -271,7 +297,9 @@ public partial class MainWindow
             {
                 try
                 {
-                    using var _ = Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });
+                    var psi = new ProcessStartInfo("notepad.exe") { UseShellExecute = false };
+                    psi.ArgumentList.Add(path);
+                    using var _ = Process.Start(psi);
                     return;
                 }
                 catch (Exception inner) { ex = inner; }

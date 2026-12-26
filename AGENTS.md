@@ -2,7 +2,7 @@
 
 스팀 라이브러리의 Unreal Engine 4/5 게임을 탐지해 UE4SS(`dwmapi.dll` 프록시) 릴리스를 안전하게 설치·업데이트·상태 관리하는 데스크톱 앱/도구다(게임 모드 아님).
 기술 스택은 Avalonia UI + .NET(`net10.0-windows`, 솔루션 `ue4ss tool.slnx`, git 원격 `H:\local-repos\ue4ss`)이다.
-v0.1.6 기준 단위 테스트 105개 통과(실측)이며, GUI 실기 동작 확인은 아직 **미확인** 상태다.
+v0.1.7 기준 단위 테스트 122개 통과(실측)이며, GUI 실기 동작 확인은 아직 **미확인** 상태다.
 
 ## 핵심 불변 규칙 (Always-On Invariants)
 
@@ -28,7 +28,7 @@ v0.1.6 기준 단위 테스트 105개 통과(실측)이며, GUI 실기 동작 �
 | [architecture-and-rationale.md](docs/handover/architecture-and-rationale.md) | 프로젝트 개요, git 이력, 기존 문서 목록, 설계 의도(파일:줄), 주요 소스 파일 |
 | [environment-and-build.md](docs/handover/environment-and-build.md) | .NET 런타임/프로젝트 구성, Release 빌드 명령, 다음 작업자 인수인계 규칙 |
 | [dead-ends.md](docs/handover/dead-ends.md) | UE4SS 설치 충돌, 콘솔 기본값 `0`, `async void` 크래시 등 실패·주의 사항 모음 |
-| [verification-history.md](docs/handover/verification-history.md) | 2026-11-23 및 v0.1.0~v0.1.4 감사·성능 개선·테스트 실측 이력 |
+| [verification-history.md](docs/handover/verification-history.md) | 2026-11-23 및 v0.1.0~v0.1.7 감사·성능 개선·테스트 실측 이력 |
 
 기존 설계 문서: [README.md](README.md) · [docs/README.md](docs/README.md) · [docs/architecture.md](docs/architecture.md) · [docs/development-guide.md](docs/development-guide.md) · [docs/engine-detection.md](docs/engine-detection.md) · [docs/overview.md](docs/overview.md) · [docs/ue4ss-lifecycle.md](docs/ue4ss-lifecycle.md)
 

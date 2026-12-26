@@ -13,7 +13,7 @@ namespace ue4ss_tool;
 /// </summary>
 public static partial class SteamLibraries
 {
-    [GeneratedRegex("\"path\"\\s*\"([^\"]+)\"", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("\"path\"\\s*\"([^\"]+)\"", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex VdfPathRegex();
     /// <summary>레지스트리/기본 경로에서 Steam 설치 폴더를 찾는다.</summary>
     public static string? FindSteamPath()

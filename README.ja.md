@@ -12,8 +12,8 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
 ![Avalonia UI](https://img.shields.io/badge/Avalonia%20UI-12.2.2-8B5CF6?logo=avalonia&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
-![Version](https://img.shields.io/badge/Version-v0.1.4-0EA5E9)
-![Tests](https://img.shields.io/badge/Tests-105%20passed-brightgreen?logo=xunit&logoColor=white)
+![Version](https://img.shields.io/badge/Version-v0.1.7-0EA5E9)
+![Tests](https://img.shields.io/badge/Tests-122%20passed-brightgreen?logo=xunit&logoColor=white)
 
 **Steam にインストールされた Unreal Engine（UE4/UE5/UE3）のゲームを自動で見つけ出し、<br/>[RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) MOD ローダーをワンクリックでインストール・アップデート・管理する Windows デスクトップツール**
 
@@ -109,20 +109,20 @@ UE4SS のバージョンによって配置構成が異なり、ツールがこ�
 * **[システムアーキテクチャ](docs-ja/architecture.md)**：レイヤー構造とスキャン／インストールのデータフロー図（Mermaid ダイアグラム）
 * **[Unreal Engine 判別アルゴリズム](docs-ja/engine-detection.md)**：BFS によるプロジェクト探索、exe の優先順位、4MB ストリームのバイトスキャン
 * **[UE4SS ライフサイクル管理](docs-ja/ue4ss-lifecycle.md)**：事前の競合検証（Preflight）、設定の強制有効化、ごみ箱への削除
-* **[開発・テストガイド](docs-ja/development-guide.md)**：ビルド方法、105 個の xUnit 単体テストの構成、コントリビューションの案内
+* **[開発・テストガイド](docs-ja/development-guide.md)**：ビルド方法、122 個の xUnit 単体テストの構成、コントリビューションの案内
 
 ---
 
 ## 🧪 テストの実行
 
-モックの Steam ライブラリ（`FakeLibrary`）環境をもとに作成した 105 個の xUnit テストを用意しています。
+モックの Steam ライブラリ（`FakeLibrary`）環境をもとに作成した 122 個の xUnit テストを用意しています。
 
 ```powershell
 dotnet test "ue4ss tool.slnx"
 ```
 
 ```text
-통과!  - 실패: 0, 통과: 105, 건너뜀: 0, 전체: 105, 기간: ~450 ms - Ue4ssTool.Tests.dll (net10.0)
+통과!  - 실패: 0, 통과: 122, 건너뜀: 0, 전체: 122, 기간: ~530 ms - Ue4ssTool.Tests.dll (net10.0)
 ```
 
 ---

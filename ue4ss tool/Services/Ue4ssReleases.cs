@@ -178,8 +178,18 @@ public static class Ue4ssReleases
             .ToList();
     }
 
-    public static string CachePathFor(Ue4ssPackage package) =>
-        Path.Combine(CacheDir, package.Tag, package.AssetName);
+    public static string CachePathFor(Ue4ssPackage package)
+    {
+        if (!Ue4ssInstaller.IsSafePathSegment(package.Tag) || !Ue4ssInstaller.IsSafePathSegment(package.AssetName))
+            throw new InvalidDataException($"패키지 캐시 경로에 안전하지 않은 이름이 포함되어 있습니다: {package.Tag}/{package.AssetName}");
+
+        var cacheRoot = Path.GetFullPath(CacheDir);
+        if (!Path.EndsInDirectorySeparator(cacheRoot)) cacheRoot += Path.DirectorySeparatorChar;
+        var path = Path.GetFullPath(Path.Combine(cacheRoot, package.Tag, package.AssetName));
+        if (!path.StartsWith(cacheRoot, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"패키지 캐시 경로가 캐시 폴더 밖을 가리킵니다: {package.Tag}/{package.AssetName}");
+        return path;
+    }
 
     /// <summary>패키지를 받아 로컬 경로를 돌려준다. 이미 받아 둔 같은 크기의 파일이 있으면 그것을 쓴다.</summary>
     public static async Task<string> DownloadAsync(

@@ -52,10 +52,10 @@ public static partial class UnrealInspector
     /// <summary>게임 exe 후보에서 빼는 보조 실행 파일.</summary>
     [GeneratedRegex(
         @"^(CrashReportClient|UnrealCEFSubProcess|EpicWebHelper|UE4PrereqSetup.*|UEPrereqSetup.*|start_protected_game|EasyAntiCheat.*|BEService.*|.*_BE|.*Setup.*|.*Installer.*|.*Uninst.*|UE3ShaderCompileWorker|ShaderCompileWorker|curl|7za?)\.exe$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex HelperExeRegex();
 
-    [GeneratedRegex(@"-(Win64|WinGDK|Win32)-Shipping\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"-(Win64|WinGDK|Win32)-Shipping\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex ShippingExeRegex();
 
     private static readonly EnumerationOptions TopOnly = new()
@@ -309,7 +309,7 @@ public static partial class UnrealInspector
         return null;
     }
 
-    [GeneratedRegex(@"\+UE([45])\+Release-([0-9])\.([0-9]{1,2})", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\+UE([45])\+Release-([0-9])\.([0-9]{1,2})", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex BranchRegex();
 
     /// <summary><c>++UE5+Release-5.5-CL-…</c> 에서 (5, 5) 를 뽑는다.</summary>

@@ -229,6 +229,23 @@ public class DetectionTests
     }
 
     [Fact]
+    public void 끝_구분자가_붙은_단일_게임_폴더도_이름을_보존한다()
+    {
+        using var lib = new FakeLibrary();
+        lib.AddUnrealGame("Solo", "Solo");
+        lib.AddManifest(999999, "Solo Store Name", "Solo");
+
+        var catalog = SteamCatalog.Build([lib.Root]);
+        var rootWithSlash = Path.Combine(lib.CommonDir, "Solo") + Path.DirectorySeparatorChar;
+        var result = UnrealScanner.Scan([rootWithSlash], catalog: catalog);
+
+        var game = Assert.Single(result.Games);
+        Assert.Equal("Solo", game.Name);
+        Assert.Equal("Solo Store Name", game.DisplayName);
+        Assert.Equal("Solo", game.ProjectName);
+    }
+
+    [Fact]
     public void 스캔_결과에_기존_UE4SS_상태가_들어간다()
     {
         using var lib = new FakeLibrary();

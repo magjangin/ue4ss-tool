@@ -12,8 +12,8 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
 ![Avalonia UI](https://img.shields.io/badge/Avalonia%20UI-12.2.2-8B5CF6?logo=avalonia&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
-![Version](https://img.shields.io/badge/Version-v0.1.4-0EA5E9)
-![Tests](https://img.shields.io/badge/Tests-105%20passed-brightgreen?logo=xunit&logoColor=white)
+![Version](https://img.shields.io/badge/Version-v0.1.7-0EA5E9)
+![Tests](https://img.shields.io/badge/Tests-122%20passed-brightgreen?logo=xunit&logoColor=white)
 
 **A Windows desktop tool that automatically finds Unreal Engine (UE4/UE5/UE3) games installed through Steam<br/>and installs, updates and manages the [RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) mod loader in one click**
 
@@ -109,20 +109,20 @@ Documents on the detailed internal workings and development can be found in **[`
 * **[System architecture](docs-en/architecture.md)**: Layer structure and scan/install data flow diagrams (Mermaid diagrams)
 * **[Unreal Engine detection algorithm](docs-en/engine-detection.md)**: BFS project search, exe priority, 4MB stream byte scan
 * **[UE4SS lifecycle management](docs-en/ue4ss-lifecycle.md)**: Pre-install conflict check (Preflight), forced enabling of settings, deletion to the Recycle Bin
-* **[Development and testing guide](docs-en/development-guide.md)**: How to build, structure of the 105 xUnit unit tests, and contribution guide
+* **[Development and testing guide](docs-en/development-guide.md)**: How to build, structure of the 122 xUnit unit tests, and contribution guide
 
 ---
 
 ## 🧪 Running the tests
 
-105 xUnit tests are provided, written on top of a mock Steam library (`FakeLibrary`) environment.
+122 xUnit tests are provided, written on top of a mock Steam library (`FakeLibrary`) environment.
 
 ```powershell
 dotnet test "ue4ss tool.slnx"
 ```
 
 ```text
-통과!  - 실패: 0, 통과: 105, 건너뜀: 0, 전체: 105, 기간: ~450 ms - Ue4ssTool.Tests.dll (net10.0)
+통과!  - 실패: 0, 통과: 122, 건너뜀: 0, 전체: 122, 기간: ~530 ms - Ue4ssTool.Tests.dll (net10.0)
 ```
 
 ---

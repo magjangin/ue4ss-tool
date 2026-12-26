@@ -10,3 +10,6 @@
 - **v0.1.2**: `UnrealInspector.ScanBranchString` 4MB LOH 할당을 `ArrayPool<byte>.Shared`로 대체, `UnrealInspector`·`Ue4ssDetector`·`GameNames`·`SteamLibraries` 정규식을 `[GeneratedRegex]`로 전환, `FindCommonFolders` 중복 검사를 `HashSet`으로 개선. 테스트 101개 통과(실측).
 - **v0.1.3**: `Ue4ssReleases.DownloadAsync` `ArrayPool<byte>.Shared` 버퍼 재사용 및 실패/취소 시 `.part` 임시 파일 정리, `FromCache` 대소문자 무시 태그 비교, `Ue4ssDetector.FirstNonEmpty` LINQ 할당 제거. 테스트 103개 통과(실측).
 - **v0.1.4**: `Ue4ssInstaller.PlanUninstall`·`MentionsUe4ss` `ArrayPool<char>`/`Span` 기반 할당 제거, `MainWindow.OnScanClick` 창 종료 후 `Dispatcher.UIThread.Post` 가드, `README.md` 테스트 수·버전 표기 최종 동기화. 테스트 105개 통과(실측).
+- **v0.1.5**: 창 종료 시 `CancellationTokenSource` 경합 및 요청 시간 초과 오처리 수정(`Ue4ssReleases`, `MainWindow.*`).
+- **v0.1.6**: 정규식·정수 파싱 `CultureInvariant` 보강 및 `LibraryRootOf`·`exeRoot` 경로 끝 구분자 정규화.
+- **v0.1.7**: `MainWindow` `_closed` 가드(종료 후 `_windowCts.Token`/`ConfirmDialog`/UI 접근 차단 및 `LoadPackagesAsync` 동시 새로고침 중복 방지), 메모장 폴백 `ProcessStartInfo.ArgumentList`(`UseShellExecute = false`), `Ue4ssInstaller.IsSafePathSegment`(Windows 예약 장치명·끝 점/공백 차단) 및 `Ue4ssReleases.CachePathFor` 트래버설 방어, `UnrealScanner.Scan` 끝 구분자 정규화, `SteamCatalog` `uint.TryParse` `InvariantCulture` 및 `[GeneratedRegex]` 6개 1초 타임아웃 추가, `.gitignore` 보안·빌드·임시 패턴 보강, README 배지/테스트 수 동기화. 테스트 122개 통과(실측). GUI 실기 확인은 **미확인**.

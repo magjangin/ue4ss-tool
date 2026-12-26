@@ -136,6 +136,13 @@ public static class Ue4ssInstaller
             if (!target.StartsWith(exeRoot, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException($"zip 항목이 게임 폴더 밖을 가리킵니다: {entry.FullName}");
 
+            var trimmedRel = rel.TrimEnd('/');
+            foreach (var segment in trimmedRel.Split('/'))
+            {
+                if (!IsSafePathSegment(segment))
+                    throw new InvalidDataException($"zip 항목에 안전하지 않은 경로 이름이 포함되어 있습니다: {entry.FullName}");
+            }
+
             if (string.IsNullOrEmpty(entry.Name)) directories.Add(target);
             else files.Add((entry, rel, target));
         }
@@ -334,6 +341,32 @@ public static class Ue4ssInstaller
 
     private static string Norm(string zipPath) => zipPath.Replace('\\', '/');
     private static string NameOf(string normPath) => normPath[(normPath.LastIndexOf('/') + 1)..];
+
+    /// <summary>단일 경로 세그먼트가 Windows 예약 장치명·끝 점/공백·금지 문자 없이 안전한지 확인한다.</summary>
+    internal static bool IsSafePathSegment(string segment)
+    {
+        if (string.IsNullOrEmpty(segment) || segment is "." or "..") return false;
+        if (segment.EndsWith('.') || segment.EndsWith(' ')) return false;
+        if (segment.Contains('/') || segment.Contains('\\')) return false;
+        if (segment.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return false;
+
+        var trimmed = segment.TrimEnd(' ', '.');
+        var dot = trimmed.IndexOf('.');
+        var stem = (dot >= 0 ? trimmed[..dot] : trimmed).TrimEnd(' ');
+        if (stem.Equals("CON", StringComparison.OrdinalIgnoreCase)
+            || stem.Equals("PRN", StringComparison.OrdinalIgnoreCase)
+            || stem.Equals("AUX", StringComparison.OrdinalIgnoreCase)
+            || stem.Equals("NUL", StringComparison.OrdinalIgnoreCase)
+            || stem.Equals("CONIN$", StringComparison.OrdinalIgnoreCase)
+            || stem.Equals("CONOUT$", StringComparison.OrdinalIgnoreCase))
+            return false;
+        if (stem.Length == 4
+            && (stem.StartsWith("COM", StringComparison.OrdinalIgnoreCase)
+                || stem.StartsWith("LPT", StringComparison.OrdinalIgnoreCase))
+            && stem[3] is >= '1' and <= '9')
+            return false;
+        return true;
+    }
 }
 
 /// <summary>파일·폴더를 휴지통으로 보낸다.</summary>

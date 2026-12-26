@@ -12,8 +12,8 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
 ![Avalonia UI](https://img.shields.io/badge/Avalonia%20UI-12.2.2-8B5CF6?logo=avalonia&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
-![Version](https://img.shields.io/badge/Version-v0.1.4-0EA5E9)
-![Tests](https://img.shields.io/badge/Tests-105%20passed-brightgreen?logo=xunit&logoColor=white)
+![Version](https://img.shields.io/badge/Version-v0.1.7-0EA5E9)
+![Tests](https://img.shields.io/badge/Tests-122%20passed-brightgreen?logo=xunit&logoColor=white)
 
 **自动找出通过 Steam 安装的 Unreal Engine（UE4/UE5/UE3）游戏，<br/>并一键安装、更新和管理 [RE-UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 模组加载器的 Windows 桌面工具**
 
@@ -109,20 +109,20 @@ dotnet run --project "ue4ss tool/ue4ss tool.csproj"
 * **[系统架构](docs-zh-CN/architecture.md)**：分层结构以及扫描／安装数据流图（Mermaid 图）
 * **[Unreal Engine 判别算法](docs-zh-CN/engine-detection.md)**：BFS 项目搜索、exe 优先级、4MB 流式字节扫描
 * **[UE4SS 生命周期管理](docs-zh-CN/ue4ss-lifecycle.md)**：预先冲突检查（Preflight）、强制启用设置、删除到回收站
-* **[开发与测试指南](docs-zh-CN/development-guide.md)**：构建方法、105 个 xUnit 单元测试的结构以及贡献说明
+* **[开发与测试指南](docs-zh-CN/development-guide.md)**：构建方法、122 个 xUnit 单元测试的结构以及贡献说明
 
 ---
 
 ## 🧪 运行测试
 
-提供 105 个基于模拟 Steam 库（`FakeLibrary`）环境编写的 xUnit 测试。
+提供 122 个基于模拟 Steam 库（`FakeLibrary`）环境编写的 xUnit 测试。
 
 ```powershell
 dotnet test "ue4ss tool.slnx"
 ```
 
 ```text
-통과!  - 실패: 0, 통과: 105, 건너뜀: 0, 전체: 105, 기간: ~450 ms - Ue4ssTool.Tests.dll (net10.0)
+통과!  - 실패: 0, 통과: 122, 건너뜀: 0, 전체: 122, 기간: ~530 ms - Ue4ssTool.Tests.dll (net10.0)
 ```
 
 ---

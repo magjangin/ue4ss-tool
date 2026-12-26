@@ -177,6 +177,7 @@ public partial class MainWindow
 
     private async void OnRefreshPackagesClick(object? sender, RoutedEventArgs e)
     {
+        if (_closed) return;
         try
         {
             await LoadPackagesAsync(_windowCts.Token);
@@ -186,12 +187,13 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            ActionLog.Text = "패키지 목록 새로고침 실패: " + ex.Message;
+            if (!_closed) ActionLog.Text = "패키지 목록 새로고침 실패: " + ex.Message;
         }
     }
 
     private async Task LoadPackagesAsync(CancellationToken ct = default)
     {
+        var loadVersion = ++_packageLoadVersion;
         PackageCombo.Items.Clear();
         PackageCombo.PlaceholderText = "(릴리스 목록을 불러오는 중…)";
         List<Ue4ssPackage> packages;
@@ -213,6 +215,9 @@ public partial class MainWindow
                 : $"UE4SS 릴리스 목록을 가져오지 못했습니다. 「새로고침」하거나 「로컬 ZIP으로 설치」를 쓰세요. ({reason})";
         }
 
+        if (_closed || ct.IsCancellationRequested || loadVersion != _packageLoadVersion) return;
+
+        PackageCombo.Items.Clear();
         foreach (var p in packages)
             PackageCombo.Items.Add(new ComboBoxItem { Content = p.Label, Tag = p });
         PackageCombo.PlaceholderText = packages.Count > 0 ? "" : "(패키지 없음)";

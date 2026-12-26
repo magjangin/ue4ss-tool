@@ -3,6 +3,18 @@
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+publish/
+
+## Secrets & temp files
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+*.pem
+secrets.json
+*.tmp
+*.part
 
 ## Visual Studio / VS Code / Rider
 .vs/

@@ -143,4 +143,16 @@ public class ReleaseTests
             try { Directory.Delete(cache, recursive: true); } catch { }
         }
     }
+
+    [Theory]
+    [InlineData("../escape", "UE4SS_v3.0.1.zip")]
+    [InlineData("v3.0.1", "../../evil.zip")]
+    [InlineData("CON", "UE4SS_v3.0.1.zip")]
+    [InlineData("v3.0.1", "NUL.zip")]
+    [InlineData("v3.0.1.", "UE4SS_v3.0.1.zip")]
+    public void CachePathFor_안전하지_않은_태그나_파일명은_거부한다(string tag, string assetName)
+    {
+        var pkg = new Ue4ssPackage(tag, false, false, assetName, 123, DateTimeOffset.UtcNow, "");
+        Assert.Throws<InvalidDataException>(() => Ue4ssReleases.CachePathFor(pkg));
+    }
 }

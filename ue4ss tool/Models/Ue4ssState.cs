@@ -243,7 +243,7 @@ public static partial class Ue4ssDetector
         return null;
     }
 
-    [GeneratedRegex(@"\bv(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z][0-9A-Za-z.\-]*)?)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\bv(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z][0-9A-Za-z.\-]*)?)", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex LogVersionRegex();
 
     /// <summary>로그 한 줄에서 <c>UE4SS … v3.0.1-…</c> 형태의 버전을 뽑는다.</summary>

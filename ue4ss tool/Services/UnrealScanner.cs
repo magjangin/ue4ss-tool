@@ -73,7 +73,7 @@ public static class UnrealScanner
             string[] dirs;
             if (SteamLibraries.IsGameDirectory(root))
             {
-                dirs = new[] { root };
+                dirs = new[] { Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)) };
             }
             else
             {
@@ -84,7 +84,10 @@ public static class UnrealScanner
                     continue;
                 }
             }
-            dirs = dirs.Where(d => seen.Add(Path.GetFullPath(d))).ToArray();
+            dirs = dirs
+                .Select(d => Path.TrimEndingDirectorySeparator(Path.GetFullPath(d)))
+                .Where(d => seen.Add(d))
+                .ToArray();
             result.ScannedFolderCount += dirs.Length;
 
             var gate = new object();

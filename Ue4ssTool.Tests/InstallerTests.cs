@@ -358,4 +358,36 @@ public class InstallerTests : IDisposable
         }
         Assert.Throws<InvalidDataException>(() => Ue4ssInstaller.Analyze(zipPath));
     }
+
+    [Theory]
+    [InlineData("ue4ss/CON")]
+    [InlineData("ue4ss/NUL.txt")]
+    [InlineData("ue4ss/AUX.dll")]
+    [InlineData("ue4ss/PRN")]
+    [InlineData("ue4ss/CONIN$")]
+    [InlineData("ue4ss/CONOUT$.log")]
+    [InlineData("ue4ss/COM1.txt")]
+    [InlineData("ue4ss/LPT9.dll")]
+    [InlineData("ue4ss/UE4SS-settings.ini.")]
+    [InlineData("ue4ss /UE4SS.dll")]
+    public void 예약_장치명이나_끝점_끝공백이_있는_zip_항목은_설치하지_않는다(string badEntry)
+    {
+        var zip = FakeZip.Create(_zips, "reserved.zip",
+            ("dwmapi.dll", "p"),
+            ("ue4ss/UE4SS.dll", "c"),
+            (badEntry, "x"));
+
+        Assert.Throws<InvalidDataException>(() => Ue4ssInstaller.Install(zip, _exeDir));
+        Assert.False(Exists("dwmapi.dll"));
+    }
+
+    [Fact]
+    public void 일반_파일명은_IsSafePathSegment를_통과한다()
+    {
+        Assert.True(Ue4ssInstaller.IsSafePathSegment("UE4SS-settings.ini"));
+        Assert.True(Ue4ssInstaller.IsSafePathSegment("console.lua"));
+        Assert.True(Ue4ssInstaller.IsSafePathSegment("common.dll"));
+        Assert.True(Ue4ssInstaller.IsSafePathSegment("lpt10.txt"));
+        Assert.True(Ue4ssInstaller.IsSafePathSegment("null.dll"));
+    }
 }

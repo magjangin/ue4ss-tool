@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -53,7 +54,7 @@ public sealed class SteamCatalog
                     var name = AcfValue(text, "name");
                     var dir = AcfValue(text, "installdir");
                     if (idText is null || dir is null) continue;
-                    if (!uint.TryParse(idText, out var appid)) continue;
+                    if (!uint.TryParse(idText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var appid)) continue;
 
                     // 사운드트랙 DLC 처럼 여러 앱이 한 폴더를 공유하면 먼저 읽은 것을 유지한다.
                     catalog._byInstallDir.TryAdd(dir, new SteamAppEntry
@@ -85,7 +86,7 @@ public sealed class SteamCatalog
 
 public static partial class GameNames
 {
-    [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex WhitespaceRegex();
 
     /// <summary>정렬용 키. 공백·NFC·아포스트로피를 정규화한다.</summary>
