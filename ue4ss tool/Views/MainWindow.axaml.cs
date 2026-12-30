@@ -86,13 +86,16 @@ public partial class MainWindow : Window
             if (_closed) return;
             var ct = _windowCts.Token;
             var watch = Stopwatch.StartNew();
+            // 폴더마다 화면 갱신을 예약하면 수백 건이 쌓인다. 화면이 아직 못 가져간 문구는 새 문구로 갈아 끼운다.
+            string? pending = null;
             var result = await Task.Run(() => UnrealScanner.Scan(roots, msg =>
             {
-                if (!ct.IsCancellationRequested)
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        if (!_closed) StatusText.Text = msg;
-                    });
+                if (ct.IsCancellationRequested || Interlocked.Exchange(ref pending, msg) is not null) return;
+                Dispatcher.UIThread.Post(() =>
+                {
+                    var latest = Interlocked.Exchange(ref pending, null);
+                    if (!_closed && latest is not null) StatusText.Text = latest;
+                });
             }));
             if (_closed) return;
             _last = result;

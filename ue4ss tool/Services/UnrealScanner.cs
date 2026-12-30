@@ -91,7 +91,9 @@ public static class UnrealScanner
             result.ScannedFolderCount += dirs.Length;
 
             var gate = new object();
-            Parallel.ForEach(dirs, dir =>
+            // 하드디스크에서는 동시에 많이 읽을수록 오히려 느려지므로 6개까지만 함께 검사한다.
+            var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 2, 6) };
+            Parallel.ForEach(dirs, parallel, dir =>
             {
                 var name = Path.GetFileName(dir);
                 progress?.Invoke($"검사 중: {name}");
