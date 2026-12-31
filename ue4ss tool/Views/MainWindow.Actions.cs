@@ -16,6 +16,7 @@ public partial class MainWindow
 
     private async void OnInstallClick(object? sender, RoutedEventArgs e)
     {
+        if (_busy || _closed) return;
         try
         {
             if (SelectedGame is not { } game || SelectedPackage is not { } package) return;
@@ -30,7 +31,9 @@ public partial class MainWindow
 
     private async void OnInstallLocalClick(object? sender, RoutedEventArgs e)
     {
-        if (SelectedGame is not { } game) return;
+        if (_busy || _closed || _isPickerOpen || SelectedGame is not { } game) return;
+        _isPickerOpen = true;
+        string? path;
         try
         {
             var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -39,13 +42,26 @@ public partial class MainWindow
                 AllowMultiple = false,
                 FileTypeFilter = new[] { new FilePickerFileType("zip 파일") { Patterns = new[] { "*.zip" } } },
             });
-            var path = files.FirstOrDefault()?.TryGetLocalPath();
-            if (string.IsNullOrEmpty(path) || _closed) return;
-            await InstallAsync(game, "로컬 파일 " + Path.GetFileName(path), null, (_, _) => Task.FromResult(path));
+            path = files.FirstOrDefault()?.TryGetLocalPath();
         }
         catch (Exception ex)
         {
             if (!_closed) ActionLog.Text = "파일 선택 실패: " + ex.Message;
+            return;
+        }
+        finally
+        {
+            _isPickerOpen = false;
+        }
+
+        if (string.IsNullOrEmpty(path) || _closed || _busy) return;
+        try
+        {
+            await InstallAsync(game, "로컬 파일 " + Path.GetFileName(path), null, (_, _) => Task.FromResult(path));
+        }
+        catch (Exception ex)
+        {
+            if (!_closed) ActionLog.Text = "설치 시작 실패: " + ex.Message;
         }
     }
 
@@ -54,15 +70,16 @@ public partial class MainWindow
         UnrealGame game, string packageLabel, Ue4ssPackage? package,
         Func<IProgress<double>, CancellationToken, Task<string>> getZip)
     {
-        if (game.ExeDir is not { } exeDir || _closed) return;
-        if (await IsGameRunningAsync(game) || _closed) return;
+        if (_busy || game.ExeDir is not { } exeDir || _closed) return;
 
         var ct = _windowCts.Token;
         SetBusy(true);
-        DownloadBar.IsVisible = true;
-        DownloadBar.Value = 0;
         try
         {
+            if (await IsGameRunningAsync(game) || _closed) return;
+
+            DownloadBar.IsVisible = true;
+            DownloadBar.Value = 0;
             ActionLog.Text = $"{packageLabel} 준비 중…";
             int lastPct = -1;
             var progress = new Progress<double>(v =>
@@ -152,7 +169,8 @@ public partial class MainWindow
 
     private async void OnUninstallClick(object? sender, RoutedEventArgs e)
     {
-        if (SelectedGame is not { ExeDir: { } exeDir } game || _closed) return;
+        if (_busy || SelectedGame is not { ExeDir: { } exeDir } game || _closed) return;
+        SetBusy(true);
         try
         {
             if (await IsGameRunningAsync(game) || _closed) return;
@@ -176,7 +194,6 @@ public partial class MainWindow
             if (!await ConfirmDialog.AskAsync(this, "UE4SS 제거", message.ToString(), "휴지통으로 보내기") || _closed)
                 return;
 
-            SetBusy(true);
             var removed = await Task.Run(() => Ue4ssInstaller.Uninstall(exeDir));
             if (_closed) return;
             await RefreshAsync(game);
@@ -211,12 +228,14 @@ public partial class MainWindow
 
     private async void OnToggleClick(object? sender, RoutedEventArgs e)
     {
-        if (SelectedGame is not { ExeDir: { } exeDir } game || _closed) return;
+        if (_busy || SelectedGame is not { ExeDir: { } exeDir } game || _closed) return;
+        SetBusy(true);
         try
         {
             if (await IsGameRunningAsync(game) || _closed) return;
             var enable = game.Ue4ss.IsDisabled;
-            Ue4ssInstaller.SetEnabled(exeDir, enable);
+            await Task.Run(() => Ue4ssInstaller.SetEnabled(exeDir, enable));
+            if (_closed) return;
             await RefreshAsync(game);
             if (_closed) return;
             ActionLog.Text = enable
@@ -243,13 +262,17 @@ public partial class MainWindow
                 if (!_closed) ActionLog.Text = "실패: " + ex.Message;
             }
         }
+        finally
+        {
+            if (!_closed) SetBusy(false);
+        }
     }
 
     // ── 열기 및 설정 ────────────────────────────────────────────
 
     private async void OnEnableConsoleClick(object? sender, RoutedEventArgs e)
     {
-        if (SelectedGame is not { ExeDir: { } } game) return;
+        if (_busy || _closed || SelectedGame is not { ExeDir: { } } game) return;
         var settingsPath = game.Ue4ss.SettingsPath;
         if (string.IsNullOrEmpty(settingsPath) || !File.Exists(settingsPath))
         {
@@ -257,11 +280,13 @@ public partial class MainWindow
             return;
         }
 
+        SetBusy(true);
         try
         {
             if (game.Ue4ss.IsConsoleEnabled)
             {
-                var changed = Ue4ssSettings.ForceConsoleOff(settingsPath);
+                var changed = await Task.Run(() => Ue4ssSettings.ForceConsoleOff(settingsPath));
+                if (_closed) return;
                 await RefreshAsync(game);
                 if (_closed) return;
                 ActionLog.Text = changed
@@ -270,7 +295,8 @@ public partial class MainWindow
             }
             else
             {
-                var changed = Ue4ssSettings.ForceConsoleOn(settingsPath);
+                var changed = await Task.Run(() => Ue4ssSettings.ForceConsoleOn(settingsPath));
+                if (_closed) return;
                 await RefreshAsync(game);
                 if (_closed) return;
                 ActionLog.Text = changed
@@ -281,6 +307,10 @@ public partial class MainWindow
         catch (Exception ex)
         {
             if (!_closed) ActionLog.Text = $"콘솔 설정 변경 실패: {ex.Message}";
+        }
+        finally
+        {
+            if (!_closed) SetBusy(false);
         }
     }
 

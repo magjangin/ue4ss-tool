@@ -21,6 +21,8 @@ public partial class MainWindow : Window
     private int _packageLoadVersion;
     private ScanResult? _last;
     private bool _busy;
+    private bool _isPickerOpen;
+    private bool _isAutoDetecting;
 
     public MainWindow()
     {
@@ -166,6 +168,8 @@ public partial class MainWindow : Window
 
     private async void OnBrowseClick(object? sender, RoutedEventArgs e)
     {
+        if (_closed || _isPickerOpen) return;
+        _isPickerOpen = true;
         // async void 이므로 예외가 새어 나가면 프로세스가 죽는다. 반드시 여기서 잡는다.
         try
         {
@@ -182,10 +186,16 @@ public partial class MainWindow : Window
         {
             if (!_closed) StatusText.Text = "폴더 선택 실패: " + ex.Message;
         }
+        finally
+        {
+            _isPickerOpen = false;
+        }
     }
 
     private async void OnAddFolderClick(object? sender, RoutedEventArgs e)
     {
+        if (_closed || _isPickerOpen) return;
+        _isPickerOpen = true;
         try
         {
             var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
@@ -210,10 +220,16 @@ public partial class MainWindow : Window
         {
             if (!_closed) StatusText.Text = "폴더 추가 실패: " + ex.Message;
         }
+        finally
+        {
+            _isPickerOpen = false;
+        }
     }
 
     private async void OnAutoClick(object? sender, RoutedEventArgs e)
     {
+        if (_closed || _isAutoDetecting) return;
+        _isAutoDetecting = true;
         RootBox.Text = "";
         StatusText.Text = "Steam 라이브러리를 찾는 중...";
         try
@@ -227,6 +243,10 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             if (!_closed) StatusText.Text = "자동 감지 실패: " + ex.Message;
+        }
+        finally
+        {
+            _isAutoDetecting = false;
         }
     }
 }
