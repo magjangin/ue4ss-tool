@@ -63,6 +63,8 @@ public partial class MainWindow : Window
 
     private async void OnScanClick(object? sender, RoutedEventArgs e)
     {
+        if (_busy || _closed) return;
+        _busy = true;
         ScanButton.IsEnabled = false;
         Spinner.IsVisible = true;
         SummaryText.Text = "스캔 중...";
@@ -122,6 +124,7 @@ public partial class MainWindow : Window
         }
         finally
         {
+            _busy = false;
             if (!_closed)
             {
                 Spinner.IsVisible = false;

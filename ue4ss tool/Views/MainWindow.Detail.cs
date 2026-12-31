@@ -149,9 +149,13 @@ public partial class MainWindow
         OpenLogButton.IsEnabled = game.Ue4ss.WorkingDir is not null && File.Exists(game.Ue4ss.LogPath);
     }
 
-    private void Refresh(UnrealGame game)
+    private async Task RefreshAsync(UnrealGame game)
     {
-        game.Ue4ss = Ue4ssDetector.Detect(game.ExeDir);
+        var exeDir = game.ExeDir;
+        if (exeDir is null) return;
+        var detected = await Task.Run(() => Ue4ssDetector.Detect(exeDir));
+        if (_closed) return;
+        game.Ue4ss = detected;
         // 제거한 뒤에는 다시 기본(실험판)으로 돌려 둔다. 안정판→실험판으로 옮길 때 바로 설치할 수 있다.
         if (game.Ue4ss.CoreLayout == Ue4ssLayout.None && SelectedGame == game) SelectMatchingPackage(game);
         if (_last is not null) SummaryText.Text = BuildSummary(_last);

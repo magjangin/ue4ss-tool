@@ -24,7 +24,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            ActionLog.Text = "설치 시작 실패: " + ex.Message;
+            if (!_closed) ActionLog.Text = "설치 시작 실패: " + ex.Message;
         }
     }
 
@@ -45,7 +45,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            ActionLog.Text = "파일 선택 실패: " + ex.Message;
+            if (!_closed) ActionLog.Text = "파일 선택 실패: " + ex.Message;
         }
     }
 
@@ -109,7 +109,8 @@ public partial class MainWindow
 
             var report = await Task.Run(() => Ue4ssInstaller.Install(zip, exeDir, keep));
             if (_closed) return;
-            Refresh(game);
+            await RefreshAsync(game);
+            if (_closed) return;
 
             var log = new StringBuilder($"{(report.WasUpdate ? "업데이트" : "설치")} 완료 — 파일 {report.Written}개");
             if (report.Preserved.Count > 0)
@@ -156,7 +157,8 @@ public partial class MainWindow
         {
             if (await IsGameRunningAsync(game) || _closed) return;
 
-            var items = Ue4ssInstaller.PlanUninstall(exeDir);
+            var items = await Task.Run(() => Ue4ssInstaller.PlanUninstall(exeDir));
+            if (_closed) return;
             if (items.Count == 0)
             {
                 ActionLog.Text = "제거할 UE4SS 파일이 없습니다.";
@@ -177,7 +179,8 @@ public partial class MainWindow
             SetBusy(true);
             var removed = await Task.Run(() => Ue4ssInstaller.Uninstall(exeDir));
             if (_closed) return;
-            Refresh(game);
+            await RefreshAsync(game);
+            if (_closed) return;
             ActionLog.Text = $"제거 완료 — {removed.Count}개 항목을 휴지통으로 보냈습니다.";
         }
         catch (OperationCanceledException)
@@ -188,16 +191,16 @@ public partial class MainWindow
         {
             if (!_closed)
             {
-                Refresh(game);
-                await ConfirmDialog.ShowAsync(this, "제거하지 못함", ex.Message);
+                await RefreshAsync(game);
+                if (!_closed) await ConfirmDialog.ShowAsync(this, "제거하지 못함", ex.Message);
             }
         }
         catch (Exception ex)
         {
             if (!_closed)
             {
-                Refresh(game);
-                ActionLog.Text = "제거 실패: " + ex.Message;
+                await RefreshAsync(game);
+                if (!_closed) ActionLog.Text = "제거 실패: " + ex.Message;
             }
         }
         finally
@@ -214,7 +217,8 @@ public partial class MainWindow
             if (await IsGameRunningAsync(game) || _closed) return;
             var enable = game.Ue4ss.IsDisabled;
             Ue4ssInstaller.SetEnabled(exeDir, enable);
-            Refresh(game);
+            await RefreshAsync(game);
+            if (_closed) return;
             ActionLog.Text = enable
                 ? "UE4SS 를 켰습니다. 다음 실행부터 불러옵니다."
                 : "UE4SS 를 껐습니다(프록시 DLL 이름에 .disabled 를 붙임). 모드와 설정은 그대로 남아 있습니다.";
@@ -227,23 +231,23 @@ public partial class MainWindow
         {
             if (!_closed)
             {
-                Refresh(game);
-                await ConfirmDialog.ShowAsync(this, "바꾸지 못함", ex.Message);
+                await RefreshAsync(game);
+                if (!_closed) await ConfirmDialog.ShowAsync(this, "바꾸지 못함", ex.Message);
             }
         }
         catch (Exception ex)
         {
             if (!_closed)
             {
-                Refresh(game);
-                ActionLog.Text = "실패: " + ex.Message;
+                await RefreshAsync(game);
+                if (!_closed) ActionLog.Text = "실패: " + ex.Message;
             }
         }
     }
 
     // ── 열기 및 설정 ────────────────────────────────────────────
 
-    private void OnEnableConsoleClick(object? sender, RoutedEventArgs e)
+    private async void OnEnableConsoleClick(object? sender, RoutedEventArgs e)
     {
         if (SelectedGame is not { ExeDir: { } } game) return;
         var settingsPath = game.Ue4ss.SettingsPath;
@@ -258,7 +262,8 @@ public partial class MainWindow
             if (game.Ue4ss.IsConsoleEnabled)
             {
                 var changed = Ue4ssSettings.ForceConsoleOff(settingsPath);
-                Refresh(game);
+                await RefreshAsync(game);
+                if (_closed) return;
                 ActionLog.Text = changed
                     ? "UE4SS-settings.ini 에서 디버그 콘솔 및 GUI 창을 껐습니다(ConsoleEnabled·GuiConsoleEnabled·GuiConsoleVisible = 0)."
                     : "이미 콘솔 및 GUI 창이 꺼져 있습니다.";
@@ -266,7 +271,8 @@ public partial class MainWindow
             else
             {
                 var changed = Ue4ssSettings.ForceConsoleOn(settingsPath);
-                Refresh(game);
+                await RefreshAsync(game);
+                if (_closed) return;
                 ActionLog.Text = changed
                     ? "UE4SS-settings.ini 에서 디버그 콘솔 및 GUI 창을 켰습니다(ConsoleEnabled·GuiConsoleEnabled·GuiConsoleVisible = 1)."
                     : "이미 모든 콘솔 및 GUI 창 설정이 켜져 있습니다.";
@@ -274,7 +280,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            ActionLog.Text = $"콘솔 설정 변경 실패: {ex.Message}";
+            if (!_closed) ActionLog.Text = $"콘솔 설정 변경 실패: {ex.Message}";
         }
     }
 
