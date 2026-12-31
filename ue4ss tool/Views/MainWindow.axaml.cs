@@ -15,7 +15,7 @@ namespace ue4ss_tool;
 
 public partial class MainWindow : Window
 {
-    private readonly ObservableCollection<UnrealGame> _view = new();
+    private ObservableCollection<UnrealGame> _view = new();
     private readonly CancellationTokenSource _windowCts = new();
     private bool _closed;
     private int _packageLoadVersion;
@@ -156,9 +156,8 @@ public partial class MainWindow : Window
     {
         if (_last is null) return;
         var keep = SelectedGame;
-        _view.Clear();
-        foreach (var g in UnrealScanner.Filter(_last, SelectedView))
-            _view.Add(g);
+        _view = new ObservableCollection<UnrealGame>(UnrealScanner.Filter(_last, SelectedView));
+        GameList.ItemsSource = _view;
         if (keep is not null && _view.Contains(keep)) GameList.SelectedItem = keep;
     }
 
@@ -172,12 +171,13 @@ public partial class MainWindow : Window
                 Title = "steamapps\\common 폴더 또는 게임 폴더 선택",
                 AllowMultiple = false,
             });
+            if (_closed) return;
             var path = folders.FirstOrDefault()?.TryGetLocalPath();
             if (!string.IsNullOrEmpty(path)) RootBox.Text = path;
         }
         catch (Exception ex)
         {
-            StatusText.Text = "폴더 선택 실패: " + ex.Message;
+            if (!_closed) StatusText.Text = "폴더 선택 실패: " + ex.Message;
         }
     }
 
@@ -190,6 +190,7 @@ public partial class MainWindow : Window
                 Title = "추가할 폴더(라이브러리 또는 게임 폴더) 선택",
                 AllowMultiple = true,
             });
+            if (_closed) return;
             var paths = folders.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
             if (paths.Count == 0) return;
 
@@ -204,16 +205,25 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            StatusText.Text = "폴더 추가 실패: " + ex.Message;
+            if (!_closed) StatusText.Text = "폴더 추가 실패: " + ex.Message;
         }
     }
 
-    private void OnAutoClick(object? sender, RoutedEventArgs e)
+    private async void OnAutoClick(object? sender, RoutedEventArgs e)
     {
         RootBox.Text = "";
-        var found = UnrealScanner.FindCommonFolders();
-        StatusText.Text = found.Count > 0
-            ? "자동 감지된 폴더: " + string.Join("  |  ", found)
-            : "자동 감지 실패 — 폴더를 직접 지정하세요.";
+        StatusText.Text = "Steam 라이브러리를 찾는 중...";
+        try
+        {
+            var found = await Task.Run(UnrealScanner.FindCommonFolders);
+            if (_closed) return;
+            StatusText.Text = found.Count > 0
+                ? "자동 감지된 폴더: " + string.Join("  |  ", found)
+                : "자동 감지 실패 — 폴더를 직접 지정하세요.";
+        }
+        catch (Exception ex)
+        {
+            if (!_closed) StatusText.Text = "자동 감지 실패: " + ex.Message;
+        }
     }
 }

@@ -40,7 +40,7 @@ public partial class MainWindow
                 FileTypeFilter = new[] { new FilePickerFileType("zip 파일") { Patterns = new[] { "*.zip" } } },
             });
             var path = files.FirstOrDefault()?.TryGetLocalPath();
-            if (string.IsNullOrEmpty(path)) return;
+            if (string.IsNullOrEmpty(path) || _closed) return;
             await InstallAsync(game, "로컬 파일 " + Path.GetFileName(path), null, (_, _) => Task.FromResult(path));
         }
         catch (Exception ex)
@@ -64,9 +64,14 @@ public partial class MainWindow
         try
         {
             ActionLog.Text = $"{packageLabel} 준비 중…";
+            int lastPct = -1;
             var progress = new Progress<double>(v =>
             {
-                if (!_closed) DownloadBar.Value = v;
+                if (_closed) return;
+                int pct = (int)(v * 100);
+                if (pct == lastPct) return;
+                lastPct = pct;
+                DownloadBar.Value = v;
             });
             var zip = await getZip(progress, ct);
 
